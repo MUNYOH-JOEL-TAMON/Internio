@@ -1,0 +1,16 @@
+# Internio Development Roadmap
+
+1. **Phase 1 — Platform Foundation** *(In Progress — Milestone 1.1 Complete)*
+   - 1.1 Project setup & engineering baseline
+   - 1.2 Design system & layout primitives
+   - 1.3 Public homepage
+   - 1.4 Unified authentication & company self-onboarding
+   - 1.5 Multi-tenancy & tenant isolation
+   - 1.6 RBAC & scoped authorization
+   - 1.7 Configurable subscription & trial engine
+   - 1.8 Central Admin dashboard & audit foundation
+2. **Phase 2 — Company Administration & Branch Management**
+3. **Phase 3 — Intern Management**
+4. **Phase 4 — Attendance & Employee Management**
+5. **Phase 5 — Reporting, Notifications & Automation**
+6. **Phase 6 — Quality Assurance, Deployment & Future Readiness**

@@ -1,0 +1,13 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Milestone 1.1 establishes the PostgreSQL + Prisma foundation.
+// Domain entities (users, companies, memberships, RBAC, subscriptions)
+// will be added in Milestones 1.4 through 1.8 via controlled migrations.

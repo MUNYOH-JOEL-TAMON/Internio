@@ -1,0 +1,42 @@
+{
+  "name": "internio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internio — Unified Workforce and Internship Management Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,yellow \"npm run dev --workspace=@internio/api\" \"npm run dev --workspace=@internio/web\"",
+    "dev:api": "npm run dev --workspace=@internio/api",
+    "dev:web": "npm run dev --workspace=@internio/web",
+    "build": "npm run build --workspace=@internio/shared && npm run build --workspace=@internio/api && npm run build --workspace=@internio/web",
+    "typecheck": "npm run typecheck --workspace=@internio/shared && npm run typecheck --workspace=@internio/api && npm run typecheck --workspace=@internio/web",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,css}\"",
+    "test": "npm run test --workspace=@internio/shared && npm run test --workspace=@internio/api && npm run test --workspace=@internio/web",
+    "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
+    "prisma:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "prisma:status": "prisma migrate status --schema=prisma/schema.prisma"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.16.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.16.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^25.14.0",
+    "prettier": "^3.4.2",
+    "prisma": "^6.1.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

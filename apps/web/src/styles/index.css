@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-forest: #183d32;
+  --color-ivory: #f7f5ef;
+  --color-terracotta: #d97757;
+  --color-sage: #d8e2d9;
+  --color-charcoal: #292f2c;
+  --color-muted: #747b75;
+  --color-white: #ffffff;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+}
