@@ -1,6 +1,7 @@
 # Internio Authentication & Security Architecture
 
 ## Unified Authentication
+
 - **Single sign-in endpoint:** `POST /api/v1/auth/login` authenticates by normalized email or globally unique `intern_login_id`.
 - **Password hashing:** `bcryptjs` (12 rounds in development/production; 4 rounds in test).
 - **Access & Refresh Tokens:**

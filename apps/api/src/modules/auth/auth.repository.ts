@@ -2,11 +2,13 @@ import { CompanyStatus, MembershipStatus, Prisma, VerificationTokenType } from '
 import { prisma } from '../../lib/prisma.js';
 
 export function slugifyCompanyName(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 48) || 'company';
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'company'
+  );
 }
 
 export async function generateUniqueCompanySlug(
@@ -60,10 +62,7 @@ export async function findActiveMembershipsForUser(userId: string) {
   });
 }
 
-export async function findVerificationTokenByHash(
-  tokenHash: string,
-  type: VerificationTokenType,
-) {
+export async function findVerificationTokenByHash(tokenHash: string, type: VerificationTokenType) {
   return prisma.verificationToken.findFirst({
     where: {
       tokenHash,

@@ -38,9 +38,7 @@ export function ForgotPasswordPage() {
       });
       setSubmittedMessage(response.message);
     } catch (error) {
-      setServerError(
-        error instanceof ApiClientError ? error.message : 'Unable to submit request.',
-      );
+      setServerError(error instanceof ApiClientError ? error.message : 'Unable to submit request.');
     }
   };
 

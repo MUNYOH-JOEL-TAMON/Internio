@@ -100,7 +100,9 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   return (
     <WorkspaceLayout
       workspaceName={platformMode ? 'Internio Central' : (activeCompany?.companyName ?? 'Internio')}
-      roleLabel={platformMode ? 'Central Admin' : activeCompany?.isOwner ? 'Company Admin' : 'Member'}
+      roleLabel={
+        platformMode ? 'Central Admin' : activeCompany?.isOwner ? 'Company Admin' : 'Member'
+      }
       navItems={navItems}
       headerSlot={
         <div className="flex items-center gap-3">
@@ -127,9 +129,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                 ? 'Central Admin Platform Shell'
                 : `${activeCompany?.companyName ?? 'Company'} Workspace`}
             </CardTitle>
-            <CardDescription>
-              Authenticated session active for {user.email}.
-            </CardDescription>
+            <CardDescription>Authenticated session active for {user.email}.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert variant="success" title="Unified Authentication Verified">

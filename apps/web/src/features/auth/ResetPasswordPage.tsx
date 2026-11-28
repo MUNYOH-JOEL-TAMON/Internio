@@ -41,9 +41,7 @@ export function ResetPasswordPage() {
       });
       setDoneMessage(response.message);
     } catch (error) {
-      setServerError(
-        error instanceof ApiClientError ? error.message : 'Unable to reset password.',
-      );
+      setServerError(error instanceof ApiClientError ? error.message : 'Unable to reset password.');
     }
   };
 

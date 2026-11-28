@@ -70,10 +70,7 @@ export async function authenticate(
       throw new AppError('Session is no longer active', 401, ERROR_CODES.AUTH_REQUIRED);
     }
 
-    if (
-      session.user.accountStatus !== UserAccountStatus.ACTIVE ||
-      !session.user.emailVerifiedAt
-    ) {
+    if (session.user.accountStatus !== UserAccountStatus.ACTIVE || !session.user.emailVerifiedAt) {
       throw new AppError('Account is not active', 403, ERROR_CODES.PERMISSION_DENIED);
     }
 

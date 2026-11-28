@@ -370,9 +370,7 @@ export async function login(
   const rawRefreshToken = generateOpaqueToken(48);
   const refreshTokenHash = hashToken(rawRefreshToken);
   const familyId = cryptoRandomUuid();
-  const expiresAt = new Date(
-    Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000,
-  );
+  const expiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000);
 
   const createdSession = await prisma.refreshSession.create({
     data: {
@@ -452,10 +450,7 @@ export async function refreshSession(
     throw new AppError('Refresh session has expired', 401, ERROR_CODES.TOKEN_INVALID_OR_EXPIRED);
   }
 
-  if (
-    existing.user.accountStatus !== UserAccountStatus.ACTIVE ||
-    !existing.user.emailVerifiedAt
-  ) {
+  if (existing.user.accountStatus !== UserAccountStatus.ACTIVE || !existing.user.emailVerifiedAt) {
     throw new AppError('Account is not active', 403, ERROR_CODES.PERMISSION_DENIED);
   }
 
@@ -471,9 +466,7 @@ export async function refreshSession(
 
   const nextRawRefreshToken = generateOpaqueToken(48);
   const nextRefreshTokenHash = hashToken(nextRawRefreshToken);
-  const nextExpiresAt = new Date(
-    Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000,
-  );
+  const nextExpiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000);
 
   const nextSession = await prisma.$transaction(async (tx) => {
     const updated = await tx.refreshSession.updateMany({

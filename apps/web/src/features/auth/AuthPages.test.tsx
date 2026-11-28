@@ -66,9 +66,7 @@ describe('Authentication Pages', () => {
     fireEvent.click(screen.getByRole('button', { name: /Create Company Account/i }));
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Verify your email to activate your workspace/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Verify your email to activate your workspace/i)).toBeInTheDocument();
     });
 
     vi.unstubAllGlobals();

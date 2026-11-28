@@ -21,15 +21,9 @@ const envSchema = z.object({
   API_PREFIX: z.string().default('/api/v1'),
   DATABASE_URL: z.string().optional(),
   CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
-  JWT_ACCESS_SECRET: z
-    .string()
-    .min(16)
-    .default('dev-only-access-secret-change-in-production'),
+  JWT_ACCESS_SECRET: z.string().min(16).default('dev-only-access-secret-change-in-production'),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
-  JWT_REFRESH_SECRET: z
-    .string()
-    .min(16)
-    .default('dev-only-refresh-secret-change-in-production'),
+  JWT_REFRESH_SECRET: z.string().min(16).default('dev-only-refresh-secret-change-in-production'),
   JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().positive().default(30),
   COOKIE_DOMAIN: z.string().optional(),
   COOKIE_SECURE: z
