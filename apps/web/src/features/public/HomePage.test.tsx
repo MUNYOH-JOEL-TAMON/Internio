@@ -81,9 +81,7 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Go to Sign In' }));
-    expect(
-      screen.getByText(/Unified authentication \(Email or Intern ID\)/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Unified authentication \(Email or Intern ID\)/i)).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });

@@ -1,7 +1,4 @@
-export type ProductModuleCode =
-  | 'INTERN_MANAGEMENT'
-  | 'EMPLOYEE_MANAGEMENT'
-  | 'BRANCH_MANAGEMENT';
+export type ProductModuleCode = 'INTERN_MANAGEMENT' | 'EMPLOYEE_MANAGEMENT' | 'BRANCH_MANAGEMENT';
 
 export interface PublicPlanSummary {
   moduleCode: ProductModuleCode;

@@ -1,7 +1,15 @@
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PublicLayout } from '../../components/layout';
-import { Alert, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui';
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../components/ui';
 
 export interface AuthEntryPlaceholderPageProps {
   mode: 'login' | 'register-company';

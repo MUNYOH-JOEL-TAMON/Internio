@@ -12,8 +12,8 @@ export function HeroSection() {
             Manage interns, employees, and branches in one structured workspace.
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Internio brings internship programmes and ongoing employee operations together under
-            one multi-tenant platform—with independent module subscriptions, optional branch
+            Internio brings internship programmes and ongoing employee operations together under one
+            multi-tenant platform—with independent module subscriptions, optional branch
             administration, geofenced attendance, and strict role-based isolation.
           </p>
 
@@ -52,7 +52,9 @@ export function HeroSection() {
             <ul className="mt-5 space-y-3.5 text-sm text-charcoal">
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
-                <span>One unified login for Company Admins, Supervisors, Employees, and Interns.</span>
+                <span>
+                  One unified login for Company Admins, Supervisors, Employees, and Interns.
+                </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
@@ -67,7 +69,10 @@ export function HeroSection() {
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
+                <ShieldCheck
+                  className="mt-0.5 h-4 w-4 shrink-0 text-terracotta"
+                  aria-hidden="true"
+                />
                 <span>Historical records remain intact across transfers and plan changes.</span>
               </li>
             </ul>

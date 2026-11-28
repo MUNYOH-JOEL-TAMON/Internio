@@ -91,10 +91,7 @@ export function PricingSection() {
                   <ul className="space-y-2.5 text-sm text-charcoal">
                     {mod.highlights.map((highlight) => (
                       <li key={highlight} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-forest"
-                          aria-hidden="true"
-                        />
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
                         <span>{highlight}</span>
                       </li>
                     ))}

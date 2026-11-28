@@ -1,11 +1,4 @@
-import {
-  Briefcase,
-  Building,
-  Clock,
-  FileBarChart,
-  GraduationCap,
-  Shield,
-} from 'lucide-react';
+import { Briefcase, Building, Clock, FileBarChart, GraduationCap, Shield } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui';
 
 const CAPABILITIES = [
