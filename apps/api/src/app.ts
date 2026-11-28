@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { companiesRouter } from './modules/companies/companies.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { publicPlansRouter } from './modules/subscriptions/public-plans.routes.js';
 
@@ -27,6 +28,7 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/health`, healthRouter);
   app.use(`${env.API_PREFIX}/public`, publicPlansRouter);
   app.use(`${env.API_PREFIX}/auth`, authRouter);
+  app.use(`${env.API_PREFIX}/companies`, companiesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -713,3 +713,61 @@ export async function getCurrentUserProfile(userId: string, sessionId: string) {
     activeCompanyId,
   };
 }
+
+export async function listUserWorkspaces(userId: string, sessionId: string) {
+  const [session, activeMemberships] = await Promise.all([
+    prisma.refreshSession.findUnique({ where: { id: sessionId } }),
+    findActiveMembershipsForUser(userId),
+  ]);
+
+  const memberships = mapMemberships(activeMemberships);
+  const activeCompanyId =
+    session?.activeCompanyId && memberships.some((m) => m.companyId === session.activeCompanyId)
+      ? session.activeCompanyId
+      : memberships.length === 1
+        ? (memberships[0]?.companyId ?? null)
+        : null;
+
+  return {
+    memberships,
+    activeCompanyId,
+  };
+}
+
+export async function switchWorkspace(
+  userId: string,
+  sessionId: string,
+  companyId: string,
+) {
+  const membership = await prisma.companyMembership.findFirst({
+    where: {
+      userId,
+      companyId,
+      status: MembershipStatus.ACTIVE,
+      company: {
+        status: CompanyStatus.ACTIVE,
+      },
+    },
+    include: {
+      company: true,
+    },
+  });
+
+  if (!membership) {
+    throw new AppError(
+      'You do not have active access to the requested company workspace',
+      403,
+      ERROR_CODES.TENANT_SCOPE_VIOLATION,
+    );
+  }
+
+  await prisma.refreshSession.update({
+    where: { id: sessionId },
+    data: { activeCompanyId: companyId },
+  });
+
+  return {
+    activeCompanyId: companyId,
+    activeCompany: mapMemberships([membership])[0]!,
+  };
+}

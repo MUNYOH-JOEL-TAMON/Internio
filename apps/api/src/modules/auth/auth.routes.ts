@@ -6,6 +6,7 @@ import {
   registerCompanySchema,
   resendVerificationSchema,
   resetPasswordSchema,
+  switchWorkspaceSchema,
   verifyEmailSchema,
 } from '@internio/shared';
 import { asyncHandler } from '../../common/asyncHandler.js';
@@ -69,3 +70,10 @@ authRouter.post(
 );
 
 authRouter.get('/me', authenticate, asyncHandler(authController.me));
+authRouter.get('/workspaces', authenticate, asyncHandler(authController.workspaces));
+authRouter.post(
+  '/switch-workspace',
+  authenticate,
+  validateRequest({ body: switchWorkspaceSchema }),
+  asyncHandler(authController.switchWorkspace),
+);

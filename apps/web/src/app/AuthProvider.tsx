@@ -1,10 +1,11 @@
-import type {
-  AuthSessionData,
-  AuthUserSummary,
-  WorkspaceMembershipSummary,
-} from '@internio/shared';
+import type { AuthSessionData, AuthUserSummary, WorkspaceMembershipSummary } from '@internio/shared';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { apiFetch, setApiAccessToken, setApiRefreshHandler } from '../lib/apiClient';
+import {
+  apiFetch,
+  setApiAccessToken,
+  setApiActiveCompanyId,
+  setApiRefreshHandler,
+} from '../lib/apiClient';
 import { AuthContext, type AuthContextValue } from './authContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -15,6 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const applySession = useCallback((session: AuthSessionData) => {
     setApiAccessToken(session.accessToken);
+    setApiActiveCompanyId(session.activeCompanyId);
     setUser(session.user);
     setMemberships(session.memberships);
     setActiveCompanyId(session.activeCompanyId);
@@ -22,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearSession = useCallback(() => {
     setApiAccessToken(null);
+    setApiActiveCompanyId(null);
     setUser(null);
     setMemberships([]);
     setActiveCompanyId(null);
@@ -56,7 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clearSession]);
 
-  const selectCompany = useCallback((companyId: string) => {
+  const selectCompany = useCallback(async (companyId: string) => {
+    await apiFetch<{ activeCompanyId: string }>('/auth/switch-workspace', {
+      method: 'POST',
+      body: JSON.stringify({ companyId }),
+    });
+    setApiActiveCompanyId(companyId);
     setActiveCompanyId(companyId);
   }, []);
 

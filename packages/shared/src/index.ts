@@ -3,3 +3,4 @@ export * from './api-response.js';
 export * from './pagination.js';
 export * from './public-plans.js';
 export * from './auth.schemas.js';
+export * from './company.schemas.js';

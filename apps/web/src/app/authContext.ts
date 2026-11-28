@@ -1,8 +1,4 @@
-import type {
-  AuthSessionData,
-  AuthUserSummary,
-  WorkspaceMembershipSummary,
-} from '@internio/shared';
+import type { AuthSessionData, AuthUserSummary, WorkspaceMembershipSummary } from '@internio/shared';
 import { createContext, useContext } from 'react';
 
 export interface AuthContextValue {
@@ -12,7 +8,7 @@ export interface AuthContextValue {
   isInitializing: boolean;
   isAuthenticated: boolean;
   applySession: (session: AuthSessionData) => void;
-  selectCompany: (companyId: string) => void;
+  selectCompany: (companyId: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 

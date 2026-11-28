@@ -3,10 +3,15 @@ import type { ApiErrorResponse, ApiSuccessResponse } from '@internio/shared';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
 let inMemoryAccessToken: string | null = null;
+let inMemoryActiveCompanyId: string | null = null;
 let refreshHandler: (() => Promise<string | null>) | null = null;
 
 export function setApiAccessToken(token: string | null): void {
   inMemoryAccessToken = token;
+}
+
+export function setApiActiveCompanyId(companyId: string | null): void {
+  inMemoryActiveCompanyId = companyId;
 }
 
 export function setApiRefreshHandler(handler: (() => Promise<string | null>) | null): void {
@@ -39,6 +44,9 @@ async function executeFetch<T>(
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
+  if (inMemoryActiveCompanyId) {
+    headers['X-Company-Id'] = inMemoryActiveCompanyId;
+  }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
@@ -50,10 +58,7 @@ async function executeFetch<T>(
   return { response, body };
 }
 
-export async function apiFetch<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<ApiSuccessResponse<T>> {
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<ApiSuccessResponse<T>> {
   let { response, body } = await executeFetch<T>(path, init);
 
   if (

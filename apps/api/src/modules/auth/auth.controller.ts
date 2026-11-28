@@ -102,3 +102,23 @@ export async function me(req: Request, res: Response): Promise<void> {
   const data = await authService.getCurrentUserProfile(req.auth.userId, req.auth.sessionId);
   sendSuccess(res, data, 'Authenticated user profile retrieved');
 }
+
+export async function workspaces(req: Request, res: Response): Promise<void> {
+  if (!req.auth) {
+    throw new AppError('Authentication is required', 401, ERROR_CODES.AUTH_REQUIRED);
+  }
+  const data = await authService.listUserWorkspaces(req.auth.userId, req.auth.sessionId);
+  sendSuccess(res, data, 'Available workspaces retrieved');
+}
+
+export async function switchWorkspace(req: Request, res: Response): Promise<void> {
+  if (!req.auth) {
+    throw new AppError('Authentication is required', 401, ERROR_CODES.AUTH_REQUIRED);
+  }
+  const data = await authService.switchWorkspace(
+    req.auth.userId,
+    req.auth.sessionId,
+    req.body.companyId,
+  );
+  sendSuccess(res, data, 'Active company workspace switched');
+}
