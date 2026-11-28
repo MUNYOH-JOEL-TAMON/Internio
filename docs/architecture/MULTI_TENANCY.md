@@ -1,6 +1,7 @@
 # Internio Multi-Tenancy & Isolation Architecture
 
 ## Isolation Model
+
 - **Shared Database, Tenant-Scoped Rows:** All company-owned tables include `company_id` (`UUID`).
 - **Composite Branch Constraint:** `branches` defines `@@unique([id, companyId])` so branch-scoped child records can enforce composite foreign keys `(branch_id, company_id)` and prevent cross-tenant branch associations at the database level.
 - **Authoritative Server-Side Context (`resolveTenantContext`):**

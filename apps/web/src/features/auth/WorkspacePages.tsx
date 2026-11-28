@@ -171,7 +171,9 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
           ? 'Internio Central'
           : (companyQuery.data?.name ?? activeCompany?.companyName ?? 'Internio')
       }
-      roleLabel={platformMode ? 'Central Admin' : activeCompany?.isOwner ? 'Company Admin' : 'Member'}
+      roleLabel={
+        platformMode ? 'Central Admin' : activeCompany?.isOwner ? 'Company Admin' : 'Member'
+      }
       navItems={navItems}
       headerSlot={
         <div className="flex items-center gap-3">
@@ -257,9 +259,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                       }}
                       className="space-y-4 border-t border-sage pt-4"
                     >
-                      <h3 className="text-sm font-semibold text-forest">
-                        Organization Settings
-                      </h3>
+                      <h3 className="text-sm font-semibold text-forest">Organization Settings</h3>
                       {saveMessage && <Alert variant="success">{saveMessage}</Alert>}
                       {updateMutation.isError && (
                         <Alert variant="error">

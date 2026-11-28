@@ -7,7 +7,12 @@ export const switchWorkspaceSchema = z.object({
 
 export const updateCurrentCompanySchema = z
   .object({
-    name: z.string().trim().min(2, 'Company name must be at least 2 characters').max(120).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Company name must be at least 2 characters')
+      .max(120)
+      .optional(),
     defaultTimezone: z
       .string()
       .trim()

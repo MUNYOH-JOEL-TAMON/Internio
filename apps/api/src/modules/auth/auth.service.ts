@@ -734,11 +734,7 @@ export async function listUserWorkspaces(userId: string, sessionId: string) {
   };
 }
 
-export async function switchWorkspace(
-  userId: string,
-  sessionId: string,
-  companyId: string,
-) {
+export async function switchWorkspace(userId: string, sessionId: string, companyId: string) {
   const membership = await prisma.companyMembership.findFirst({
     where: {
       userId,

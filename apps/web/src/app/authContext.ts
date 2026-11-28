@@ -1,4 +1,8 @@
-import type { AuthSessionData, AuthUserSummary, WorkspaceMembershipSummary } from '@internio/shared';
+import type {
+  AuthSessionData,
+  AuthUserSummary,
+  WorkspaceMembershipSummary,
+} from '@internio/shared';
 import { createContext, useContext } from 'react';
 
 export interface AuthContextValue {

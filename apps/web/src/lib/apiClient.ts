@@ -58,7 +58,10 @@ async function executeFetch<T>(
   return { response, body };
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<ApiSuccessResponse<T>> {
+export async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<ApiSuccessResponse<T>> {
   let { response, body } = await executeFetch<T>(path, init);
 
   if (

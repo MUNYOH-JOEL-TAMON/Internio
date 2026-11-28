@@ -1,4 +1,8 @@
-import type { AuthSessionData, AuthUserSummary, WorkspaceMembershipSummary } from '@internio/shared';
+import type {
+  AuthSessionData,
+  AuthUserSummary,
+  WorkspaceMembershipSummary,
+} from '@internio/shared';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   apiFetch,
