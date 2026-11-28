@@ -11,11 +11,9 @@ export interface AuthRequestContext {
   isPlatformAdmin: boolean;
 }
 
-declare global {
-  namespace Express {
-    interface Request {
-      auth?: AuthRequestContext;
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    auth?: AuthRequestContext;
   }
 }
 

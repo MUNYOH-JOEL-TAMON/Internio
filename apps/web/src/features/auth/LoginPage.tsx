@@ -4,7 +4,7 @@ import { LockKeyhole } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../app/AuthProvider';
+import { useAuth } from '../../app/authContext';
 import { PublicLayout } from '../../components/layout';
 import {
   Alert,

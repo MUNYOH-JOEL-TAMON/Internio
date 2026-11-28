@@ -3,29 +3,9 @@ import type {
   AuthUserSummary,
   WorkspaceMembershipSummary,
 } from '@internio/shared';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { apiFetch, setApiAccessToken, setApiRefreshHandler } from '../lib/apiClient';
-
-interface AuthContextValue {
-  user: AuthUserSummary | null;
-  memberships: WorkspaceMembershipSummary[];
-  activeCompanyId: string | null;
-  isInitializing: boolean;
-  isAuthenticated: boolean;
-  applySession: (session: AuthSessionData) => void;
-  selectCompany: (companyId: string) => void;
-  logout: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext, type AuthContextValue } from './authContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUserSummary | null>(null);
@@ -95,12 +75,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider');
-  }
-  return ctx;
 }

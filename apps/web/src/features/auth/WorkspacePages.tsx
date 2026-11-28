@@ -1,6 +1,6 @@
 import { Building2, LogOut } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../app/AuthProvider';
+import { useAuth } from '../../app/authContext';
 import { PublicLayout, WorkspaceLayout, type NavItem } from '../../components/layout';
 import {
   Alert,
