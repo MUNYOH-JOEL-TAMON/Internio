@@ -22,17 +22,21 @@ Internio is a multi-tenant modular monolith SaaS platform for managing interns, 
 ## Getting Started
 
 1. **Install dependencies:**
+
    ```powershell
    npm.cmd install
    ```
 
 2. **Configure environment variables:**
+
    ```powershell
    Copy-Item .env.example .env
    ```
+
    Update `DATABASE_URL` and `DIRECT_URL` in `.env` to point to your PostgreSQL or Supabase database.
 
 3. **Generate Prisma client:**
+
    ```powershell
    npm.cmd run prisma:generate
    ```

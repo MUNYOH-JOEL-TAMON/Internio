@@ -1,6 +1,6 @@
 # Internio Development Roadmap
 
-1. **Phase 1 — Platform Foundation** *(In Progress — Milestone 1.1 Complete)*
+1. **Phase 1 — Platform Foundation** _(In Progress — Milestone 1.1 Complete)_
    - 1.1 Project setup & engineering baseline
    - 1.2 Design system & layout primitives
    - 1.3 Public homepage

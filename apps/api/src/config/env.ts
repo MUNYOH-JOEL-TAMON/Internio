@@ -15,14 +15,8 @@ const envSchema = z.object({
   API_PREFIX: z.string().default('/api/v1'),
   DATABASE_URL: z.string().optional(),
   CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
-  JWT_ACCESS_SECRET: z
-    .string()
-    .min(16)
-    .default('dev-only-access-secret-change-in-production'),
-  JWT_REFRESH_SECRET: z
-    .string()
-    .min(16)
-    .default('dev-only-refresh-secret-change-in-production'),
+  JWT_ACCESS_SECRET: z.string().min(16).default('dev-only-access-secret-change-in-production'),
+  JWT_REFRESH_SECRET: z.string().min(16).default('dev-only-refresh-secret-change-in-production'),
   COOKIE_SECURE: z
     .enum(['true', 'false'])
     .default('false')

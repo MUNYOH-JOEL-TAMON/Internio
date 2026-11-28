@@ -14,7 +14,10 @@ export class ApiClientError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<ApiSuccessResponse<T>> {
+export async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<ApiSuccessResponse<T>> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: {
