@@ -4,9 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootEnvPath = path.resolve(__dirname, '../../../../.env');
-dotenv.config({ path: rootEnvPath });
-dotenv.config();
+if (process.env.NODE_ENV === 'test') {
+  const testEnvPath = path.resolve(__dirname, '../../../../.env.test');
+  dotenv.config({ path: testEnvPath });
+} else {
+  const rootEnvPath = path.resolve(__dirname, '../../../../.env');
+  dotenv.config({ path: rootEnvPath });
+  dotenv.config();
+}
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

@@ -1,11 +1,14 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../app.js';
+import { prisma } from '../../lib/prisma.js';
 
 describe('API Health & Error Handling', () => {
   const app = createApp();
 
   it('GET /api/v1/health returns standardized success response', async () => {
+    const querySpy = vi.spyOn(prisma, '$queryRawUnsafe').mockResolvedValueOnce([{ '?column?': 1 }]);
+
     const res = await request(app).get('/api/v1/health');
 
     expect(res.status).toBe(200);
@@ -15,6 +18,8 @@ describe('API Health & Error Handling', () => {
       service: 'internio-api',
     });
     expect(typeof res.body.data.timestamp).toBe('string');
+
+    querySpy.mockRestore();
   });
 
   it('returns standardized 404 error payload for unknown routes', async () => {
