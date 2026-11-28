@@ -12,7 +12,7 @@
     "dev:api": "npm run dev --workspace=@internio/api",
     "dev:web": "npm run dev --workspace=@internio/web",
     "build": "npm run build --workspace=@internio/shared && npm run build --workspace=@internio/api && npm run build --workspace=@internio/web",
-    "typecheck": "npm run typecheck --workspace=@internio/shared && npm run typecheck --workspace=@internio/api && npm run typecheck --workspace=@internio/web",
+    "typecheck": "npm run build --workspace=@internio/shared && npm run typecheck --workspace=@internio/shared && npm run typecheck --workspace=@internio/api && npm run typecheck --workspace=@internio/web",
     "lint": "eslint . --ext .ts,.tsx",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,css}\"",
