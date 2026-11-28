@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { publicPlansRouter } from './modules/subscriptions/public-plans.routes.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp(): express.Express {
   app.use(cookieParser());
 
   app.use(`${env.API_PREFIX}/health`, healthRouter);
+  app.use(`${env.API_PREFIX}/public`, publicPlansRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
