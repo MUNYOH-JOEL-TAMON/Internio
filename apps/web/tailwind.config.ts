@@ -24,6 +24,18 @@ const config: Config = {
         },
         charcoal: '#292F2C',
         muted: '#747B75',
+        danger: {
+          DEFAULT: '#B43C32',
+          bg: '#FDF2F1',
+        },
+        warning: {
+          DEFAULT: '#9A5B13',
+          bg: '#FEF7EC',
+        },
+        success: {
+          DEFAULT: '#1F5C43',
+          bg: '#EDF5F1',
+        },
       },
       fontFamily: {
         sans: [

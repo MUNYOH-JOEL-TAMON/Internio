@@ -25,6 +25,7 @@ describe('App foundation shell', () => {
     render(<App />);
     expect(screen.getByText('Internio')).toBeInTheDocument();
     expect(screen.getByText('Platform Workspace Foundation')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Design System' })).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });
