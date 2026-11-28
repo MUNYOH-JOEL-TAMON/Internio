@@ -14,7 +14,7 @@ function getRefreshCookieOptions() {
     sameSite: (env.COOKIE_SECURE ? 'none' : 'lax') as 'none' | 'lax',
     path: `${env.API_PREFIX}/auth`,
     maxAge: env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000,
-    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
+    ...(env.NODE_ENV !== 'test' && env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };
 }
 
@@ -71,7 +71,7 @@ export async function logout(req: Request, res: Response): Promise<void> {
     secure: env.COOKIE_SECURE,
     sameSite: env.COOKIE_SECURE ? 'none' : 'lax',
     path: `${env.API_PREFIX}/auth`,
-    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
+    ...(env.NODE_ENV !== 'test' && env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   });
   sendSuccess(res, null, 'Signed out successfully');
 }
