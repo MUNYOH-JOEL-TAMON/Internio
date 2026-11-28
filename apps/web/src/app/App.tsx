@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Layers, LayoutDashboard, Palette, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Home, Layers, LayoutDashboard, Palette, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import type { HealthStatusData } from '@internio/shared';
@@ -27,6 +27,8 @@ import {
   TableSkeleton,
   Tabs,
 } from '../components/ui';
+import { AuthEntryPlaceholderPage } from '../features/auth/AuthEntryPlaceholderPage';
+import { HomePage } from '../features/public/HomePage';
 import { apiFetch } from '../lib/apiClient';
 
 const queryClient = new QueryClient({
@@ -39,7 +41,8 @@ const queryClient = new QueryClient({
 });
 
 const FOUNDATION_NAV: NavItem[] = [
-  { to: '/', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+  { to: '/', label: 'Public Homepage', icon: <Home className="h-4 w-4" /> },
+  { to: '/status', label: 'Platform Status', icon: <LayoutDashboard className="h-4 w-4" /> },
   {
     to: '/design-system',
     label: 'Design System',
@@ -61,6 +64,11 @@ function FoundationStatusPage() {
     <PublicLayout
       headerActions={
         <>
+          <Link to="/">
+            <Button variant="outline" size="sm">
+              Homepage
+            </Button>
+          </Link>
           <Link to="/design-system">
             <Button variant="outline" size="sm">
               Design System
@@ -76,8 +84,7 @@ function FoundationStatusPage() {
             <div>
               <CardTitle className="text-xl">Platform Workspace Foundation</CardTitle>
               <CardDescription>
-                Milestone 1.1 &amp; 1.2 active: monorepo, Express REST API, Prisma PostgreSQL
-                configuration, and official Internio UI design system.
+                Live API &amp; PostgreSQL connectivity status for Internio Phase 1.
               </CardDescription>
             </div>
             <ShieldCheck className="h-7 w-7 shrink-0 text-terracotta" aria-hidden="true" />
@@ -121,9 +128,9 @@ function FoundationStatusPage() {
               </div>
             </div>
 
-            <Alert variant="info" title="Next Up: Milestone 1.3 — Public Homepage">
-              Core design tokens, accessible form primitives, modals, tables, and responsive layouts
-              are ready for the public landing page and unified authentication screens.
+            <Alert variant="info" title="Next Up: Milestone 1.4 — Unified Authentication">
+              Public homepage and module catalog preview are live. Next milestone adds database
+              models, company self-registration, email verification, and unified login.
             </Alert>
           </CardContent>
         </Card>
@@ -306,7 +313,13 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<FoundationStatusPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/register-company"
+            element={<AuthEntryPlaceholderPage mode="register-company" />}
+          />
+          <Route path="/login" element={<AuthEntryPlaceholderPage mode="login" />} />
+          <Route path="/status" element={<FoundationStatusPage />} />
           <Route path="/design-system" element={<DesignSystemPreviewPage />} />
         </Routes>
       </BrowserRouter>

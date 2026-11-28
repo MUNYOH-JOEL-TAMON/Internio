@@ -1,31 +1,48 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
-describe('App foundation shell', () => {
-  it('renders Internio brand and foundation header', () => {
+describe('App routing and public homepage', () => {
+  it('renders the public homepage at / and loads module plans', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           success: true,
-          message: 'ok',
+          message: 'Public module plans retrieved',
           data: {
-            status: 'ok',
-            service: 'internio-api',
-            environment: 'test',
-            timestamp: new Date().toISOString(),
-            database: 'unconfigured',
+            pricingStatus: 'configurable_by_platform',
+            modules: [
+              {
+                moduleCode: 'INTERN_MANAGEMENT',
+                name: 'Intern Management',
+                tagline: 'End-to-end internship programmes.',
+                purchasableIndependently: true,
+                isOptionalCapability: false,
+                pricingConfigured: false,
+                priceSummary: 'Module subscription',
+                trialSummary: 'Configurable free trial',
+                highlights: ['Unique Intern ID'],
+              },
+            ],
           },
         }),
       }),
     );
 
     render(<App />);
+
     expect(screen.getByText('Internio')).toBeInTheDocument();
-    expect(screen.getByText('Platform Workspace Foundation')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Design System' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /Manage interns, employees, and branches in one structured workspace/i,
+      }),
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText('Unique Intern ID')).toBeInTheDocument();
+    });
 
     vi.unstubAllGlobals();
   });
