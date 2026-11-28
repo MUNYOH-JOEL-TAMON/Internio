@@ -27,9 +27,16 @@ import {
   TableSkeleton,
   Tabs,
 } from '../components/ui';
-import { AuthEntryPlaceholderPage } from '../features/auth/AuthEntryPlaceholderPage';
+import { ActivateAccountPage } from '../features/auth/ActivateAccountPage';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
+import { LoginPage } from '../features/auth/LoginPage';
+import { RegisterCompanyPage } from '../features/auth/RegisterCompanyPage';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
+import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
+import { WorkspaceHomePage, WorkspaceSelectPage } from '../features/auth/WorkspacePages';
 import { HomePage } from '../features/public/HomePage';
 import { apiFetch } from '../lib/apiClient';
+import { AuthProvider } from './AuthProvider';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -128,9 +135,9 @@ function FoundationStatusPage() {
               </div>
             </div>
 
-            <Alert variant="info" title="Next Up: Milestone 1.4 — Unified Authentication">
-              Public homepage and module catalog preview are live. Next milestone adds database
-              models, company self-registration, email verification, and unified login.
+            <Alert variant="info" title="Milestone 1.4 Active">
+              Unified authentication, company self-onboarding, email verification, and session
+              rotation are wired to PostgreSQL.
             </Alert>
           </CardContent>
         </Card>
@@ -311,18 +318,24 @@ function DesignSystemPreviewPage() {
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route
-            path="/register-company"
-            element={<AuthEntryPlaceholderPage mode="register-company" />}
-          />
-          <Route path="/login" element={<AuthEntryPlaceholderPage mode="login" />} />
-          <Route path="/status" element={<FoundationStatusPage />} />
-          <Route path="/design-system" element={<DesignSystemPreviewPage />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/register-company" element={<RegisterCompanyPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/activate" element={<ActivateAccountPage />} />
+            <Route path="/workspaces" element={<WorkspaceSelectPage />} />
+            <Route path="/workspace" element={<WorkspaceHomePage />} />
+            <Route path="/platform" element={<WorkspaceHomePage platformMode />} />
+            <Route path="/status" element={<FoundationStatusPage />} />
+            <Route path="/design-system" element={<DesignSystemPreviewPage />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
