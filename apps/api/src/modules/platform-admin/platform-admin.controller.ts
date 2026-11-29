@@ -84,6 +84,6 @@ export async function runBackgroundJobs(_req: Request, res: Response): Promise<v
 }
 
 export async function retryBackgroundJob(req: Request, res: Response): Promise<void> {
-  const data = await jobsService.retryJob(req.params.id!);
+  const data = await jobsService.retryJob(String(req.params.id ?? ''));
   sendSuccess(res, data, 'Background job requeued');
 }

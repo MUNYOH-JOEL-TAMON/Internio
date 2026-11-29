@@ -22,7 +22,7 @@ export async function markRead(req: Request, res: Response): Promise<void> {
   const data = await notificationsService.markNotificationRead(
     req.tenant.companyId,
     req.auth.userId,
-    req.params.id!,
+    String(req.params.id ?? ''),
   );
   sendSuccess(res, data, 'Notification marked as read');
 }

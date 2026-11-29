@@ -76,7 +76,7 @@ async function resolveReportContext(
   }
 
   const branchTz = filters.branchId ? branchMap.get(filters.branchId)?.timezone : null;
-  const timezone = getEffectiveTimezone(companyDefaultTimezone, branchTz);
+  const timezone = getEffectiveTimezone(branchTz, companyDefaultTimezone);
   const now = new Date();
   const to = filters.to ?? getLocalDateString(now, timezone);
   const from =
