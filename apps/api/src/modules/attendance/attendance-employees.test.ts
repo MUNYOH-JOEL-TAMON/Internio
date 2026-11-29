@@ -269,7 +269,7 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
         capturedAt: new Date().toISOString(),
       });
     expect(outsideRes.status).toBe(403);
-    expect(outsideRes.body.error.code).toBe('PERMISSION_DENIED');
+    expect(outsideRes.body.code).toBe('PERMISSION_DENIED');
 
     // Inside geofence (~15m away) -> 201
     const insideRes = await request(app)
@@ -452,9 +452,16 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
 
     const balance = await prisma.leaveBalance.findFirstOrThrow({
       where: { employeeId, leaveTypeId },
+      include: { transactions: { orderBy: { createdAt: 'asc' } } },
     });
-    expect(Number(balance.usedDays)).toBe(3);
-    expect(Number(balance.remainingDays)).toBe(12);
+    expect(balance.balanceDays).toBe(12);
+    expect(balance.transactions).toHaveLength(2);
+    expect(
+      balance.transactions.some((t) => t.daysDelta === 15 && t.transactionType === 'ENTITLEMENT'),
+    ).toBe(true);
+    expect(
+      balance.transactions.some((t) => t.daysDelta === -3 && t.transactionType === 'USAGE'),
+    ).toBe(true);
 
     // 5. Performance Cycle + Review
     const cycleRes = await request(app)
