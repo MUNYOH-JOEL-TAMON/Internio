@@ -187,6 +187,27 @@ All responses follow the canonical JSON envelopes:
 | `POST` | `/api/v1/employees/performance-cycles`                  | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Creates a configurable weighted performance review cycle.                                                              |
 | `POST` | `/api/v1/employees/performance-cycles/:cycleId/reviews` | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Records a scored employee performance review within a cycle.                                                           |
 
+## Reporting, Exports, Notifications & Background Jobs (Phase 5)
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/reports/overview` | Bearer JWT + Tenant + `reports.read` | Consolidated workforce overview, daily attendance series, and branch comparisons. |
+| `GET` | `/api/v1/reports/attendance` | Bearer JWT + Tenant + `reports.read` | Timezone-aware & branch-scoped attendance report. |
+| `GET` | `/api/v1/reports/interns` | Bearer JWT + Tenant + `reports.read` | Active/completed internships, activities, and evaluations report. |
+| `GET` | `/api/v1/reports/employees` | Bearer JWT + Tenant + `reports.read` | Employee headcount, status, leave, and review metrics report. |
+| `GET` | `/api/v1/reports/leave` | Bearer JWT + Tenant + `reports.read` | Leave utilization report grouped by leave type. |
+| `GET` | `/api/v1/reports/performance` | Bearer JWT + Tenant + `reports.read` | Performance review scores report across cycles. |
+| `GET` | `/api/v1/reports/export` | Bearer JWT + Tenant + `reports.export` | Streams binary `.pdf` (`PDFKit`) or `.xlsx` (`ExcelJS`) export and logs history/audit. |
+| `GET` | `/api/v1/reports/exports` | Bearer JWT + Tenant + `reports.read` | Lists past report exports for the active company. |
+| `GET` | `/api/v1/notifications` | Bearer JWT + Tenant | Lists user notifications and unread count in the active workspace. |
+| `PATCH` | `/api/v1/notifications/:id/read` | Bearer JWT + Tenant | Marks a single notification as read. |
+| `POST` | `/api/v1/notifications/read-all` | Bearer JWT + Tenant | Marks all unread workspace notifications as read. |
+| `GET` | `/api/v1/notifications/preferences` | Bearer JWT + Tenant | Retrieves user in-app/email notification preferences and muted categories. |
+| `PATCH` | `/api/v1/notifications/preferences` | Bearer JWT + Tenant | Updates user notification preferences. |
+| `GET` | `/api/v1/platform/jobs` | Bearer JWT + Platform Admin | Lists durable background queue jobs (`PENDING`, `FAILED`, `DEAD_LETTER`, `COMPLETED`). |
+| `POST` | `/api/v1/platform/jobs/run` | Bearer JWT + Platform Admin | Enqueues scheduled reminder jobs and processes due queue items. |
+| `POST` | `/api/v1/platform/jobs/:id/retry` | Bearer JWT + Platform Admin | Requeues a failed or dead-lettered background job. |
+
 ## Attendance & Employee Management Endpoints (Phase 4)
 
 | Method | Path                                                    | Auth                                                               | Description                                                                                                            |
@@ -205,3 +226,24 @@ All responses follow the canonical JSON envelopes:
 | `POST` | `/api/v1/employees/leave-requests/:id/approve`          | Bearer JWT + Tenant + `leave.approve` + `EMPLOYEE_MANAGEMENT`      | Idempotently approves a pending leave request, deducting `LeaveBalance` and appending `LeaveBalanceTransaction`.       |
 | `POST` | `/api/v1/employees/performance-cycles`                  | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Creates a configurable weighted performance review cycle.                                                              |
 | `POST` | `/api/v1/employees/performance-cycles/:cycleId/reviews` | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Records a scored employee performance review within a cycle.                                                           |
+
+## Reporting, Exports, Notifications & Background Jobs (Phase 5)
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/reports/overview` | Bearer JWT + Tenant + `reports.read` | Consolidated workforce overview, daily attendance series, and branch comparisons. |
+| `GET` | `/api/v1/reports/attendance` | Bearer JWT + Tenant + `reports.read` | Timezone-aware & branch-scoped attendance report. |
+| `GET` | `/api/v1/reports/interns` | Bearer JWT + Tenant + `reports.read` | Active/completed internships, activities, and evaluations report. |
+| `GET` | `/api/v1/reports/employees` | Bearer JWT + Tenant + `reports.read` | Employee headcount, status, leave, and review metrics report. |
+| `GET` | `/api/v1/reports/leave` | Bearer JWT + Tenant + `reports.read` | Leave utilization report grouped by leave type. |
+| `GET` | `/api/v1/reports/performance` | Bearer JWT + Tenant + `reports.read` | Performance review scores report across cycles. |
+| `GET` | `/api/v1/reports/export` | Bearer JWT + Tenant + `reports.export` | Streams binary `.pdf` (`PDFKit`) or `.xlsx` (`ExcelJS`) export and logs history/audit. |
+| `GET` | `/api/v1/reports/exports` | Bearer JWT + Tenant + `reports.read` | Lists past report exports for the active company. |
+| `GET` | `/api/v1/notifications` | Bearer JWT + Tenant | Lists user notifications and unread count in the active workspace. |
+| `PATCH` | `/api/v1/notifications/:id/read` | Bearer JWT + Tenant | Marks a single notification as read. |
+| `POST` | `/api/v1/notifications/read-all` | Bearer JWT + Tenant | Marks all unread workspace notifications as read. |
+| `GET` | `/api/v1/notifications/preferences` | Bearer JWT + Tenant | Retrieves user in-app/email notification preferences and muted categories. |
+| `PATCH` | `/api/v1/notifications/preferences` | Bearer JWT + Tenant | Updates user notification preferences. |
+| `GET` | `/api/v1/platform/jobs` | Bearer JWT + Platform Admin | Lists durable background queue jobs (`PENDING`, `FAILED`, `DEAD_LETTER`, `COMPLETED`). |
+| `POST` | `/api/v1/platform/jobs/run` | Bearer JWT + Platform Admin | Enqueues scheduled reminder jobs and processes due queue items. |
+| `POST` | `/api/v1/platform/jobs/:id/retry` | Bearer JWT + Platform Admin | Requeues a failed or dead-lettered background job. |

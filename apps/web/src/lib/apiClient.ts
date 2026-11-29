@@ -87,3 +87,42 @@ export async function apiFetch<T>(
 
   return body;
 }
+
+export async function apiDownloadBlob(path: string, fallbackFilename: string): Promise<void> {
+  const buildHeaders = (tokenOverride?: string | null) => {
+    const token = tokenOverride !== undefined ? tokenOverride : inMemoryAccessToken;
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (inMemoryActiveCompanyId) headers['X-Company-Id'] = inMemoryActiveCompanyId;
+    return headers;
+  };
+
+  let response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
+    headers: buildHeaders(),
+  });
+
+  if (response.status === 401 && refreshHandler) {
+    const newToken = await refreshHandler();
+    if (newToken) {
+      response = await fetch(`${API_BASE_URL}${path}`, {
+        credentials: 'include',
+        headers: buildHeaders(newToken),
+      });
+    }
+  }
+
+  if (!response.ok) {
+    throw new ApiClientError('Export download failed', response.status, 'INTERNAL_ERROR');
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fallbackFilename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

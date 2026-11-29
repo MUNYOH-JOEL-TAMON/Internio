@@ -33,6 +33,8 @@ import { CompanyMembersTab } from '../companies/CompanyMembersTab';
 import { CompanyRolesTab } from '../companies/CompanyRolesTab';
 import { EmployeesTab } from '../employees/EmployeesTab';
 import { InternsTab } from '../interns/InternsTab';
+import { NotificationsTab } from '../notifications/NotificationsTab';
+import { ReportsTab } from '../reports/ReportsTab';
 import { SubscriptionsTab } from '../subscriptions/SubscriptionsTab';
 
 const TIMEZONE_OPTIONS = [
@@ -148,6 +150,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const canReadEmployees =
     permissions.includes(PERMISSION_CODES.EMPLOYEES_READ) ||
     permissions.includes(PERMISSION_CODES.LEAVE_READ);
+  const canReadReports = permissions.includes(PERMISSION_CODES.REPORTS_READ);
   const canReadSubscriptions = permissions.includes(PERMISSION_CODES.SUBSCRIPTIONS_READ);
 
   const companyQuery = useQuery({
@@ -457,6 +460,22 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                     },
                   ]
                 : []),
+              ...(canReadReports
+                ? [
+                    {
+                      id: 'reports',
+                      label: 'Reports & Exports',
+                      content: (
+                        <ReportsTab activeCompanyId={activeCompanyId} permissions={permissions} />
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                id: 'notifications',
+                label: 'Notifications',
+                content: <NotificationsTab activeCompanyId={activeCompanyId} />,
+              },
               ...(canReadUsers
                 ? [
                     {

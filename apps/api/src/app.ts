@@ -13,7 +13,9 @@ import { employeesRouter } from './modules/employees/employees.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { internsRouter } from './modules/interns/interns.routes.js';
 import { membershipsRouter } from './modules/memberships/memberships.routes.js';
+import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 import { platformAdminRouter } from './modules/platform-admin/platform-admin.routes.js';
+import { reportsRouter } from './modules/reports/reports.routes.js';
 import { membershipsRbacRouter, rolesRouter } from './modules/roles-permissions/roles.routes.js';
 import { publicPlansRouter } from './modules/subscriptions/public-plans.routes.js';
 import { subscriptionsRouter } from './modules/subscriptions/subscriptions.routes.js';
@@ -45,6 +47,8 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/memberships`, membershipsRouter);
   app.use(`${env.API_PREFIX}/memberships`, membershipsRbacRouter);
   app.use(`${env.API_PREFIX}/subscriptions`, subscriptionsRouter);
+  app.use(`${env.API_PREFIX}/reports`, reportsRouter);
+  app.use(`${env.API_PREFIX}/notifications`, notificationsRouter);
   app.use(`${env.API_PREFIX}/platform`, platformAdminRouter);
 
   app.use(notFoundHandler);
