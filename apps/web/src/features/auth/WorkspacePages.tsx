@@ -1,12 +1,11 @@
 import {
   PERMISSION_CODES,
+  type CompanyNotificationDto,
   type CompanyProfileData,
   type EffectiveRbacContextDto,
-  type PermissionCatalogItemDto,
-  type RoleSummaryDto,
 } from '@internio/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, LogOut } from 'lucide-react';
+import { Bell, Building2, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/authContext';
@@ -24,17 +23,12 @@ import {
   Input,
   Select,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableHeader,
-  TableRow,
   Tabs,
 } from '../../components/ui';
 import { ApiClientError, apiFetch } from '../../lib/apiClient';
 import { CentralAdminDashboard } from '../central-admin/CentralAdminDashboard';
+import { CompanyMembersTab } from '../companies/CompanyMembersTab';
+import { CompanyRolesTab } from '../companies/CompanyRolesTab';
 import { SubscriptionsTab } from '../subscriptions/SubscriptionsTab';
 
 const TIMEZONE_OPTIONS = [
@@ -127,6 +121,9 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const { user, memberships, activeCompanyId, isInitializing, logout } = useAuth();
   const [nameInput, setNameInput] = useState('');
   const [timezoneInput, setTimezoneInput] = useState('Africa/Douala');
+  const [taglineInput, setTaglineInput] = useState('');
+  const [supportEmailInput, setSupportEmailInput] = useState('');
+  const [websiteUrlInput, setWebsiteUrlInput] = useState('');
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   const activeCompany =
@@ -135,58 +132,56 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const rbacQuery = useQuery({
     queryKey: ['rbac', 'me', activeCompanyId],
     enabled: Boolean(user && !platformMode && activeCompany),
-    queryFn: async () => {
-      const response = await apiFetch<EffectiveRbacContextDto>('/roles/me');
-      return response.data;
-    },
+    queryFn: async () => (await apiFetch<EffectiveRbacContextDto>('/roles/me')).data,
   });
 
   const permissions = rbacQuery.data?.permissions ?? [];
   const canReadRoles = permissions.includes(PERMISSION_CODES.ROLES_READ);
+  const canReadUsers = permissions.includes(PERMISSION_CODES.USERS_READ);
   const canReadSubscriptions = permissions.includes(PERMISSION_CODES.SUBSCRIPTIONS_READ);
 
   const companyQuery = useQuery({
     queryKey: ['company', 'current', activeCompanyId],
     enabled: Boolean(user && !platformMode && activeCompany),
-    queryFn: async () => {
-      const response = await apiFetch<CompanyProfileData>('/companies/current');
-      return response.data;
-    },
+    queryFn: async () => (await apiFetch<CompanyProfileData>('/companies/current')).data,
   });
 
-  const rolesCatalogQuery = useQuery({
-    queryKey: ['roles', 'catalog', activeCompanyId],
-    enabled: Boolean(user && !platformMode && activeCompany && canReadRoles),
-    queryFn: async () => {
-      const response = await apiFetch<{
-        roles: RoleSummaryDto[];
-        permissions: PermissionCatalogItemDto[];
-      }>('/roles');
-      return response.data;
-    },
+  const notificationsQuery = useQuery({
+    queryKey: ['company', 'notifications', activeCompanyId],
+    enabled: Boolean(user && !platformMode && activeCompany),
+    queryFn: async () =>
+      (await apiFetch<CompanyNotificationDto[]>('/companies/current/notifications')).data,
   });
 
   useEffect(() => {
     if (companyQuery.data) {
       setNameInput(companyQuery.data.name);
       setTimezoneInput(companyQuery.data.defaultTimezone);
+      setTaglineInput(companyQuery.data.branding?.tagline ?? '');
+      setSupportEmailInput(companyQuery.data.branding?.supportEmail ?? '');
+      setWebsiteUrlInput(companyQuery.data.branding?.websiteUrl ?? '');
     }
   }, [companyQuery.data]);
 
   const updateMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiFetch<CompanyProfileData>('/companies/current', {
-        method: 'PATCH',
-        body: JSON.stringify({
-          name: nameInput,
-          defaultTimezone: timezoneInput,
-        }),
-      });
-      return response.data;
-    },
+    mutationFn: async () =>
+      (
+        await apiFetch<CompanyProfileData>('/companies/current', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            name: nameInput,
+            defaultTimezone: timezoneInput,
+            branding: {
+              tagline: taglineInput,
+              supportEmail: supportEmailInput,
+              websiteUrl: websiteUrlInput,
+            },
+          }),
+        })
+      ).data,
     onSuccess: (updated) => {
       queryClient.setQueryData(['company', 'current', activeCompanyId], updated);
-      setSaveMessage('Company settings updated.');
+      setSaveMessage('Company settings and branding updated.');
     },
   });
 
@@ -208,7 +203,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
 
   const roleBadgeLabel = platformMode
     ? 'Central Admin'
-    : rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member';
+    : (rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member');
 
   return (
     <WorkspaceLayout
@@ -250,158 +245,179 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                 id: 'overview',
                 label: 'Company Overview',
                 content: (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>
-                        {companyQuery.data?.name ?? activeCompany?.companyName ?? 'Company'}{' '}
-                        Workspace
-                      </CardTitle>
-                      <CardDescription>
-                        Role- and tenant-isolated company profile loaded from PostgreSQL.
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-5">
-                      {companyQuery.isLoading && <Skeleton className="h-24 w-full" />}
-                      {companyQuery.isError && (
-                        <Alert variant="error">
-                          {companyQuery.error instanceof ApiClientError
-                            ? companyQuery.error.message
-                            : 'Failed to load company workspace.'}
-                        </Alert>
-                      )}
-                      {companyQuery.data && (
-                        <>
-                          <div className="grid gap-4 sm:grid-cols-3">
-                            <div className="rounded-md border border-sage bg-ivory p-3">
-                              <p className="text-xs uppercase tracking-wider text-muted">Slug</p>
-                              <p className="mt-1 text-sm font-medium text-charcoal">
-                                {companyQuery.data.slug}
-                              </p>
-                            </div>
-                            <div className="rounded-md border border-sage bg-ivory p-3">
-                              <p className="text-xs uppercase tracking-wider text-muted">Status</p>
-                              <p className="mt-1 text-sm font-medium text-forest">
-                                {companyQuery.data.status}
-                              </p>
-                            </div>
-                            <div className="rounded-md border border-sage bg-ivory p-3">
-                              <p className="text-xs uppercase tracking-wider text-muted">
-                                Timezone
-                              </p>
-                              <p className="mt-1 text-sm font-medium text-charcoal">
-                                {companyQuery.data.defaultTimezone}
-                              </p>
-                            </div>
-                          </div>
-
-                          <PermissionGate
-                            permissions={permissions}
-                            requireAll={[PERMISSION_CODES.COMPANY_SETTINGS_UPDATE]}
-                            fallback={
-                              <Alert variant="info">
-                                Read-only view: your assigned roles do not include{' '}
-                                <code>company.settings.update</code>.
-                              </Alert>
-                            }
-                          >
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                setSaveMessage(null);
-                                updateMutation.mutate();
-                              }}
-                              className="space-y-4 border-t border-sage pt-4"
-                            >
-                              <h3 className="text-sm font-semibold text-forest">
-                                Organization Settings
-                              </h3>
-                              {saveMessage && <Alert variant="success">{saveMessage}</Alert>}
-                              {updateMutation.isError && (
-                                <Alert variant="error">
-                                  {updateMutation.error instanceof ApiClientError
-                                    ? updateMutation.error.message
-                                    : 'Failed to update company.'}
-                                </Alert>
-                              )}
-                              <div className="grid gap-4 sm:grid-cols-2">
-                                <Input
-                                  label="Company Name"
-                                  value={nameInput}
-                                  onChange={(e) => setNameInput(e.target.value)}
-                                  required
-                                />
-                                <Select
-                                  label="Default Timezone"
-                                  value={timezoneInput}
-                                  onChange={(e) => setTimezoneInput(e.target.value)}
-                                  options={TIMEZONE_OPTIONS}
-                                />
+                  <div className="space-y-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>
+                          {companyQuery.data?.name ?? activeCompany?.companyName ?? 'Company'}{' '}
+                          Workspace
+                        </CardTitle>
+                        <CardDescription>
+                          {companyQuery.data?.branding?.tagline ||
+                            'Role- and tenant-isolated company profile loaded from PostgreSQL.'}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-5">
+                        {companyQuery.isLoading && <Skeleton className="h-24 w-full" />}
+                        {companyQuery.isError && (
+                          <Alert variant="error">
+                            {companyQuery.error instanceof ApiClientError
+                              ? companyQuery.error.message
+                              : 'Failed to load company workspace.'}
+                          </Alert>
+                        )}
+                        {companyQuery.data && (
+                          <>
+                            <div className="grid gap-4 sm:grid-cols-3">
+                              <div className="rounded-md border border-sage bg-ivory p-3">
+                                <p className="text-xs uppercase tracking-wider text-muted">Slug</p>
+                                <p className="mt-1 text-sm font-medium text-charcoal">
+                                  {companyQuery.data.slug}
+                                </p>
                               </div>
-                              <Button
-                                type="submit"
-                                variant="primary"
-                                size="sm"
-                                loading={updateMutation.isPending}
+                              <div className="rounded-md border border-sage bg-ivory p-3">
+                                <p className="text-xs uppercase tracking-wider text-muted">Status</p>
+                                <p className="mt-1 text-sm font-medium text-forest">
+                                  {companyQuery.data.status}
+                                </p>
+                              </div>
+                              <div className="rounded-md border border-sage bg-ivory p-3">
+                                <p className="text-xs uppercase tracking-wider text-muted">
+                                  Timezone
+                                </p>
+                                <p className="mt-1 text-sm font-medium text-charcoal">
+                                  {companyQuery.data.defaultTimezone}
+                                </p>
+                              </div>
+                            </div>
+
+                            <PermissionGate
+                              permissions={permissions}
+                              requireAll={[PERMISSION_CODES.COMPANY_SETTINGS_UPDATE]}
+                              fallback={
+                                <Alert variant="info">
+                                  Read-only view: your assigned roles do not include{' '}
+                                  <code>company.settings.update</code>.
+                                </Alert>
+                              }
+                            >
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  setSaveMessage(null);
+                                  updateMutation.mutate();
+                                }}
+                                className="space-y-4 border-t border-sage pt-4"
                               >
-                                Save Company Settings
-                              </Button>
-                            </form>
-                          </PermissionGate>
-                        </>
-                      )}
-                    </CardContent>
-                  </Card>
+                                <h3 className="text-sm font-semibold text-forest">
+                                  Organization Settings &amp; Branding
+                                </h3>
+                                {saveMessage && <Alert variant="success">{saveMessage}</Alert>}
+                                {updateMutation.isError && (
+                                  <Alert variant="error">
+                                    {updateMutation.error instanceof ApiClientError
+                                      ? updateMutation.error.message
+                                      : 'Failed to update company.'}
+                                  </Alert>
+                                )}
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <Input
+                                    label="Company Name"
+                                    value={nameInput}
+                                    onChange={(e) => setNameInput(e.target.value)}
+                                    required
+                                  />
+                                  <Select
+                                    label="Default Timezone"
+                                    value={timezoneInput}
+                                    onChange={(e) => setTimezoneInput(e.target.value)}
+                                    options={TIMEZONE_OPTIONS}
+                                  />
+                                  <Input
+                                    label="Company Tagline"
+                                    placeholder="Building engineering talent across Africa"
+                                    value={taglineInput}
+                                    onChange={(e) => setTaglineInput(e.target.value)}
+                                  />
+                                  <Input
+                                    label="Internal Support Email"
+                                    type="email"
+                                    placeholder="hr@company.com"
+                                    value={supportEmailInput}
+                                    onChange={(e) => setSupportEmailInput(e.target.value)}
+                                  />
+                                </div>
+                                <Input
+                                  label="Website URL"
+                                  type="url"
+                                  placeholder="https://company.com"
+                                  value={websiteUrlInput}
+                                  onChange={(e) => setWebsiteUrlInput(e.target.value)}
+                                />
+                                <Button
+                                  type="submit"
+                                  variant="primary"
+                                  size="sm"
+                                  loading={updateMutation.isPending}
+                                >
+                                  Save Company Settings
+                                </Button>
+                              </form>
+                            </PermissionGate>
+                          </>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Bell className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                          <span>Company Notifications</span>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {notificationsQuery.data && notificationsQuery.data.length === 0 ? (
+                          <p className="text-sm text-muted">No workspace notifications yet.</p>
+                        ) : (
+                          <ul className="divide-y divide-sage/70">
+                            {notificationsQuery.data?.map((n) => (
+                              <li key={n.id} className="py-2.5">
+                                <p className="text-sm font-medium text-forest">{n.title}</p>
+                                <p className="text-xs text-muted">{n.message}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
                 ),
               },
+              ...(canReadUsers
+                ? [
+                    {
+                      id: 'members',
+                      label: 'Team & Access',
+                      content: (
+                        <CompanyMembersTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
               ...(canReadRoles
                 ? [
                     {
                       id: 'roles',
                       label: 'Roles & Permissions',
                       content: (
-                        <Card>
-                          <CardHeader>
-                            <CardTitle>Company Roles &amp; Templates</CardTitle>
-                            <CardDescription>
-                              System role templates and company-defined custom roles.
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            {rolesCatalogQuery.isLoading && <Skeleton className="h-32 w-full" />}
-                            {rolesCatalogQuery.data && (
-                              <TableContainer>
-                                <Table>
-                                  <TableHeader>
-                                    <TableRow>
-                                      <TableHead>Role</TableHead>
-                                      <TableHead>Scope</TableHead>
-                                      <TableHead>Type</TableHead>
-                                      <TableHead>Permissions</TableHead>
-                                    </TableRow>
-                                  </TableHeader>
-                                  <TableBody>
-                                    {rolesCatalogQuery.data.roles.map((role) => (
-                                      <TableRow key={role.id}>
-                                        <TableCell className="font-medium">{role.name}</TableCell>
-                                        <TableCell>
-                                          <Badge variant="neutral">{role.scopeType}</Badge>
-                                        </TableCell>
-                                        <TableCell>
-                                          <Badge variant={role.isSystem ? 'sage' : 'terracotta'}>
-                                            {role.isSystem ? 'System' : 'Custom'}
-                                          </Badge>
-                                        </TableCell>
-                                        <TableCell className="text-xs text-muted">
-                                          {role.permissionCodes.length} granted
-                                        </TableCell>
-                                      </TableRow>
-                                    ))}
-                                  </TableBody>
-                                </Table>
-                              </TableContainer>
-                            )}
-                          </CardContent>
-                        </Card>
+                        <CompanyRolesTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
+                        />
                       ),
                     },
                   ]

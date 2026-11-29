@@ -89,3 +89,13 @@ All responses follow the canonical JSON envelopes:
 | `POST` | `/api/v1/platform/plans` | Bearer JWT + Platform Admin | Creates a new subscription plan under a product. |
 | `GET` | `/api/v1/platform/audit-logs` | Bearer JWT + Platform Admin | Paginated append-only audit log viewer. |
 | `GET` | `/api/v1/platform/notifications` | Bearer JWT + Platform Admin | Lists platform-level administrative notifications. |
+
+## Company Administration & Membership Endpoints (Phase 2)
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/companies/current/notifications` | Bearer JWT + Tenant + `company.profile.read` | Lists workspace notifications for the company/user. |
+| `PATCH` | `/api/v1/companies/current/notifications/:id/read` | Bearer JWT + Tenant + `company.profile.read` | Marks a workspace notification as read. |
+| `GET` | `/api/v1/memberships` | Bearer JWT + Tenant + `users.read` | Paginated list of company members, roles, and branch assignments. |
+| `POST` | `/api/v1/memberships/invite` | Bearer JWT + Tenant + `users.invite` | Invites a new or existing global user into the company with roles and optional branch scope. |
+| `PATCH` | `/api/v1/memberships/:id/status` | Bearer JWT + Tenant + `users.manage` | Activates, suspends, or deactivates a non-owner company membership. |
