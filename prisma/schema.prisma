@@ -161,6 +161,14 @@ enum EmailOutboxStatus {
   FAILED
 }
 
+enum BackgroundJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  DEAD_LETTER
+}
+
 model User {
   id              String            @id @default(uuid()) @db.Uuid
   email           String            @unique
@@ -175,9 +183,10 @@ model User {
   updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   memberships        CompanyMembership[]
-  refreshSessions    RefreshSession[]
-  verificationTokens VerificationToken[]
-  notifications      Notification[]
+  refreshSessions         RefreshSession[]
+  verificationTokens      VerificationToken[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
 
   @@map("users")
 }
@@ -201,8 +210,9 @@ model Company {
   subscriptionUsage  SubscriptionUsage[]
   billingTransactions BillingTransaction[]
   subscriptionEvents SubscriptionEvent[]
-  verificationTokens VerificationToken[]
-  notifications      Notification[]
+  verificationTokens      VerificationToken[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
 
   @@map("companies")
 }
@@ -975,4 +985,57 @@ model PerformanceReview {
   @@index([companyId, cycleId])
   @@index([employeeId])
   @@map("performance_reviews")
+}
+
+model NotificationPreference {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  companyId       String   @map("company_id") @db.Uuid
+  inAppEnabled    Boolean  @default(true) @map("in_app_enabled")
+  emailEnabled    Boolean  @default(true) @map("email_enabled")
+  mutedCategories Json     @default("[]") @map("muted_categories")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+  @@index([companyId])
+  @@map("notification_preferences")
+}
+
+model ReportExportHistory {
+  id                      String   @id @default(uuid()) @db.Uuid
+  companyId               String   @map("company_id") @db.Uuid
+  branchId                String?  @map("branch_id") @db.Uuid
+  requestedByMembershipId String   @map("requested_by_membership_id") @db.Uuid
+  reportType              String   @map("report_type")
+  format                  String
+  filters                 Json?
+  rowCount                Int      @default(0) @map("row_count")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([companyId, createdAt])
+  @@map("report_export_history")
+}
+
+model BackgroundJob {
+  id             String              @id @default(uuid()) @db.Uuid
+  jobType        String              @map("job_type")
+  companyId      String?             @map("company_id") @db.Uuid
+  idempotencyKey String?             @unique @map("idempotency_key")
+  payload        Json                @default("{}")
+  status         BackgroundJobStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(3) @map("max_attempts")
+  nextRunAt      DateTime            @default(now()) @map("next_run_at") @db.Timestamptz(6)
+  lastError      String?             @map("last_error")
+  completedAt    DateTime?           @map("completed_at") @db.Timestamptz(6)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, nextRunAt])
+  @@index([companyId])
+  @@map("background_jobs")
 }

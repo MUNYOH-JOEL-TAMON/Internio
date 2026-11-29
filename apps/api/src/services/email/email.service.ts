@@ -24,6 +24,30 @@ export interface EmailTemplateData {
     internLoginId?: string;
     expiresHours: number;
   };
+  internshipReminder: {
+    firstName: string;
+    companyName: string;
+    internCode: string;
+    expectedEndDate: string;
+  };
+  trialExpiryReminder: {
+    firstName: string;
+    companyName: string;
+    productName: string;
+    trialEndsAt: string;
+  };
+  subscriptionReminder: {
+    firstName: string;
+    companyName: string;
+    productName: string;
+    periodEnd: string;
+  };
+  workflowNotification: {
+    firstName: string;
+    companyName: string;
+    title: string;
+    message: string;
+  };
 }
 
 function escapeHtml(value: string): string {
@@ -54,11 +78,43 @@ export function renderEmailTemplate<K extends keyof EmailTemplateData>(
     return { subject, html, text };
   }
 
-  const d = data as EmailTemplateData['invitation'];
-  const subject = `You're invited to join ${d.companyName} on Internio`;
-  const idNote = d.internLoginId ? `\nYour Intern ID: ${d.internLoginId}` : '';
-  const text = `Hello ${d.firstName},\n\nYou have been invited to ${d.companyName} on Internio.${idNote}\nActivate your account and set your password:\n${d.activateUrl}\n\nThis single-use link expires in ${d.expiresHours} hours.`;
-  const html = `<p>Hello ${escapeHtml(d.firstName)},</p><p>You have been invited to <strong>${escapeHtml(d.companyName)}</strong> on Internio.</p>${d.internLoginId ? `<p>Your Intern ID: <strong>${escapeHtml(d.internLoginId)}</strong></p>` : ''}<p><a href="${escapeHtml(d.activateUrl)}">Activate Account</a></p><p>This single-use link expires in ${d.expiresHours} hours.</p>`;
+  if (template === 'invitation') {
+    const d = data as EmailTemplateData['invitation'];
+    const subject = `You're invited to join ${d.companyName} on Internio`;
+    const idNote = d.internLoginId ? `\nYour Intern ID: ${d.internLoginId}` : '';
+    const text = `Hello ${d.firstName},\n\nYou have been invited to ${d.companyName} on Internio.${idNote}\nActivate your account and set your password:\n${d.activateUrl}\n\nThis single-use link expires in ${d.expiresHours} hours.`;
+    const html = `<p>Hello ${escapeHtml(d.firstName)},</p><p>You have been invited to <strong>${escapeHtml(d.companyName)}</strong> on Internio.</p>${d.internLoginId ? `<p>Your Intern ID: <strong>${escapeHtml(d.internLoginId)}</strong></p>` : ''}<p><a href="${escapeHtml(d.activateUrl)}">Activate Account</a></p><p>This single-use link expires in ${d.expiresHours} hours.</p>`;
+    return { subject, html, text };
+  }
+
+  if (template === 'internshipReminder') {
+    const d = data as EmailTemplateData['internshipReminder'];
+    const subject = `Internship completion reminder — ${d.internCode} (${d.companyName})`;
+    const text = `Hello ${d.firstName},\n\nThe internship for ${d.internCode} at ${d.companyName} is scheduled to end on ${d.expectedEndDate}. Please review evaluations and completion steps in Internio.`;
+    const html = `<p>Hello ${escapeHtml(d.firstName)},</p><p>The internship for <strong>${escapeHtml(d.internCode)}</strong> at <strong>${escapeHtml(d.companyName)}</strong> is scheduled to end on <strong>${escapeHtml(d.expectedEndDate)}</strong>. Please review evaluations and completion steps in Internio.</p>`;
+    return { subject, html, text };
+  }
+
+  if (template === 'trialExpiryReminder') {
+    const d = data as EmailTemplateData['trialExpiryReminder'];
+    const subject = `Trial ending soon — ${d.productName} (${d.companyName})`;
+    const text = `Hello ${d.firstName},\n\nYour ${d.companyName} trial for ${d.productName} expires on ${d.trialEndsAt}. Upgrade in Subscriptions to avoid service interruption.`;
+    const html = `<p>Hello ${escapeHtml(d.firstName)},</p><p>Your <strong>${escapeHtml(d.companyName)}</strong> trial for <strong>${escapeHtml(d.productName)}</strong> expires on <strong>${escapeHtml(d.trialEndsAt)}</strong>.</p>`;
+    return { subject, html, text };
+  }
+
+  if (template === 'subscriptionReminder') {
+    const d = data as EmailTemplateData['subscriptionReminder'];
+    const subject = `Subscription renewal notice — ${d.productName} (${d.companyName})`;
+    const text = `Hello ${d.firstName},\n\nYour ${d.companyName} subscription for ${d.productName} renews/expires on ${d.periodEnd}.`;
+    const html = `<p>Hello ${escapeHtml(d.firstName)},</p><p>Your <strong>${escapeHtml(d.companyName)}</strong> subscription for <strong>${escapeHtml(d.productName)}</strong> renews/expires on <strong>${escapeHtml(d.periodEnd)}</strong>.</p>`;
+    return { subject, html, text };
+  }
+
+  const d = data as EmailTemplateData['workflowNotification'];
+  const subject = `[Internio] ${d.title} — ${d.companyName}`;
+  const text = `Hello ${d.firstName},\n\n${d.message}`;
+  const html = `<p>Hello ${escapeHtml(d.firstName)},</p><p><strong>${escapeHtml(d.title)}</strong></p><p>${escapeHtml(d.message)}</p>`;
   return { subject, html, text };
 }
 
@@ -106,5 +162,50 @@ export async function queueAndDeliverEmail<K extends keyof EmailTemplateData>(
         nextRetryAt: new Date(Date.now() + 5 * 60 * 1000),
       },
     });
+  }
+}
+
+export async function retryEmailOutboxItem(outboxId: string): Promise<boolean> {
+  const item = await prisma.emailOutbox.findUnique({ where: { id: outboxId } });
+  if (!item || item.status === EmailOutboxStatus.SENT) {
+    return true;
+  }
+
+  const template = item.template as keyof EmailTemplateData;
+  const rendered = renderEmailTemplate(
+    template,
+    item.payload as EmailTemplateData[typeof template],
+  );
+
+  try {
+    await emailProvider.send({
+      to: item.toEmail,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+    await prisma.emailOutbox.update({
+      where: { id: item.id },
+      data: {
+        status: EmailOutboxStatus.SENT,
+        attempts: { increment: 1 },
+        lastError: null,
+        sentAt: new Date(),
+      },
+    });
+    return true;
+  } catch (error) {
+    const nextAttempt = item.attempts + 1;
+    const backoffMs = Math.min(60, Math.pow(2, nextAttempt)) * 60 * 1000;
+    await prisma.emailOutbox.update({
+      where: { id: item.id },
+      data: {
+        status: EmailOutboxStatus.FAILED,
+        attempts: nextAttempt,
+        lastError: error instanceof Error ? error.message : 'Retry delivery failed',
+        nextRetryAt: new Date(Date.now() + backoffMs),
+      },
+    });
+    return false;
   }
 }
