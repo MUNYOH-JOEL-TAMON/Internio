@@ -7,3 +7,4 @@ export * from './company.schemas.js';
 export * from './rbac.schemas.js';
 export * from './subscription.schemas.js';
 export * from './platform.schemas.js';
+export * from './memberships.schemas.js';
