@@ -34,6 +34,7 @@ import {
   Tabs,
 } from '../../components/ui';
 import { ApiClientError, apiFetch } from '../../lib/apiClient';
+import { SubscriptionsTab } from '../subscriptions/SubscriptionsTab';
 
 const TIMEZONE_OPTIONS = [
   { value: 'Africa/Douala', label: 'Africa/Douala (WAT, UTC+1)' },
@@ -141,6 +142,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
 
   const permissions = rbacQuery.data?.permissions ?? [];
   const canReadRoles = permissions.includes(PERMISSION_CODES.ROLES_READ);
+  const canReadSubscriptions = permissions.includes(PERMISSION_CODES.SUBSCRIPTIONS_READ);
 
   const companyQuery = useQuery({
     queryKey: ['company', 'current', activeCompanyId],
@@ -408,6 +410,20 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                             )}
                           </CardContent>
                         </Card>
+                      ),
+                    },
+                  ]
+                : []),
+              ...(canReadSubscriptions
+                ? [
+                    {
+                      id: 'subscriptions',
+                      label: 'Subscriptions & Modules',
+                      content: (
+                        <SubscriptionsTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
+                        />
                       ),
                     },
                   ]
