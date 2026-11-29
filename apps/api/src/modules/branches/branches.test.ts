@@ -1,4 +1,9 @@
-import { CompanyStatus, MembershipStatus, SubscriptionStatus, UserAccountStatus } from '@prisma/client';
+import {
+  CompanyStatus,
+  MembershipStatus,
+  SubscriptionStatus,
+  UserAccountStatus,
+} from '@prisma/client';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
@@ -92,7 +97,9 @@ describe('Branch Management, Locations & Scoped Access', () => {
       },
     });
 
-    const branchProd = await prisma.product.findUniqueOrThrow({ where: { code: 'BRANCH_MANAGEMENT' } });
+    const branchProd = await prisma.product.findUniqueOrThrow({
+      where: { code: 'BRANCH_MANAGEMENT' },
+    });
     const branchPlan = await prisma.subscriptionPlan.findFirstOrThrow({
       where: { productId: branchProd.id, code: 'BRANCH_STANDARD' },
     });
@@ -107,7 +114,12 @@ describe('Branch Management, Locations & Scoped Access', () => {
 
     const [memAdmin, memBuea, memRegional] = await Promise.all([
       prisma.companyMembership.create({
-        data: { userId: companyAdmin.id, companyId: company.id, status: MembershipStatus.ACTIVE, isOwner: true },
+        data: {
+          userId: companyAdmin.id,
+          companyId: company.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: true,
+        },
       }),
       prisma.companyMembership.create({
         data: { userId: bueaAdmin.id, companyId: company.id, status: MembershipStatus.ACTIVE },

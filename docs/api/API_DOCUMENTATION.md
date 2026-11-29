@@ -102,10 +102,23 @@ All responses follow the canonical JSON envelopes:
 
 ## Company Administration & Membership Endpoints (Phase 2)
 
-| Method | Path | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/companies/current/notifications` | Bearer JWT + Tenant + `company.profile.read` | Lists workspace notifications for the company/user. |
-| `PATCH` | `/api/v1/companies/current/notifications/:id/read` | Bearer JWT + Tenant + `company.profile.read` | Marks a workspace notification as read. |
-| `GET` | `/api/v1/memberships` | Bearer JWT + Tenant + `users.read` | Paginated list of company members, roles, and branch assignments. |
-| `POST` | `/api/v1/memberships/invite` | Bearer JWT + Tenant + `users.invite` | Invites a new or existing global user into the company with roles and optional branch scope. |
-| `PATCH` | `/api/v1/memberships/:id/status` | Bearer JWT + Tenant + `users.manage` | Activates, suspends, or deactivates a non-owner company membership. |
+| Method  | Path                                               | Auth                                         | Description                                                                                  |
+| :------ | :------------------------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| `GET`   | `/api/v1/companies/current/notifications`          | Bearer JWT + Tenant + `company.profile.read` | Lists workspace notifications for the company/user.                                          |
+| `PATCH` | `/api/v1/companies/current/notifications/:id/read` | Bearer JWT + Tenant + `company.profile.read` | Marks a workspace notification as read.                                                      |
+| `GET`   | `/api/v1/memberships`                              | Bearer JWT + Tenant + `users.read`           | Paginated list of company members, roles, and branch assignments.                            |
+| `POST`  | `/api/v1/memberships/invite`                       | Bearer JWT + Tenant + `users.invite`         | Invites a new or existing global user into the company with roles and optional branch scope. |
+| `PATCH` | `/api/v1/memberships/:id/status`                   | Bearer JWT + Tenant + `users.manage`         | Activates, suspends, or deactivates a non-owner company membership.                          |
+
+## Branch & Physical Location Endpoints (Phase 2)
+
+| Method  | Path                                               | Auth                                                          | Description                                                             |
+| :------ | :------------------------------------------------- | :------------------------------------------------------------ | :---------------------------------------------------------------------- |
+| `GET`   | `/api/v1/branches`                                 | Bearer JWT + Tenant + `branches.read`                         | Lists branches (company-wide or scoped to `assignedBranchIds`).         |
+| `POST`  | `/api/v1/branches`                                 | Bearer JWT + Tenant + `branches.manage` + `BRANCH_MANAGEMENT` | Creates a branch within plan `max_branches` limits.                     |
+| `GET`   | `/api/v1/branches/:branchId`                       | Bearer JWT + Tenant + `branches.read`                         | Retrieves one branch (enforces `BRANCH_SCOPE_VIOLATION` if unassigned). |
+| `PATCH` | `/api/v1/branches/:branchId`                       | Bearer JWT + Tenant + `branches.manage`                       | Updates branch settings, timezone, or status (`ACTIVE`/`DEACTIVATED`).  |
+| `GET`   | `/api/v1/branches/:branchId/dashboard`             | Bearer JWT + Tenant + `branches.read`                         | Returns branch overview, locations, and branch-local date/time.         |
+| `GET`   | `/api/v1/branches/:branchId/locations`             | Bearer JWT + Tenant + `branches.read`                         | Lists physical geofence locations for the branch.                       |
+| `POST`  | `/api/v1/branches/:branchId/locations`             | Bearer JWT + Tenant + `branches.manage`                       | Creates a physical geofence location under the branch.                  |
+| `PATCH` | `/api/v1/branches/:branchId/locations/:locationId` | Bearer JWT + Tenant + `branches.manage`                       | Updates location coordinates, radius, or active status.                 |

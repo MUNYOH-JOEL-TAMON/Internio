@@ -91,7 +91,10 @@ function mapBranch(
   };
 }
 
-async function syncBranchUsageCount(tx: Prisma.TransactionClient, companyId: string): Promise<void> {
+async function syncBranchUsageCount(
+  tx: Prisma.TransactionClient,
+  companyId: string,
+): Promise<void> {
   const activeCount = await tx.branch.count({
     where: { companyId, status: BranchStatus.ACTIVE },
   });
@@ -421,7 +424,10 @@ export async function updateBranchLocation(
         action: 'branch_location.updated',
         resourceType: 'branch_location',
         resourceId: loc.id,
-        beforeState: { isActive: existing.isActive, geofenceRadiusMeters: existing.geofenceRadiusMeters },
+        beforeState: {
+          isActive: existing.isActive,
+          geofenceRadiusMeters: existing.geofenceRadiusMeters,
+        },
         afterState: { isActive: loc.isActive, geofenceRadiusMeters: loc.geofenceRadiusMeters },
       },
       tx,

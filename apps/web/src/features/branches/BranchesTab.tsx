@@ -145,11 +145,15 @@ export function BranchesTab({
   return (
     <div className="space-y-6">
       {feedback && <Alert variant="success">{feedback}</Alert>}
-      {(createBranchMutation.isError || createLocationMutation.isError || statusMutation.isError) && (
+      {(createBranchMutation.isError ||
+        createLocationMutation.isError ||
+        statusMutation.isError) && (
         <Alert variant="error">
-          {((createBranchMutation.error ||
-            createLocationMutation.error ||
-            statusMutation.error) as ApiClientError)?.message ?? 'Operation failed.'}
+          {(
+            (createBranchMutation.error ||
+              createLocationMutation.error ||
+              statusMutation.error) as ApiClientError
+          )?.message ?? 'Operation failed.'}
         </Alert>
       )}
 
@@ -161,10 +165,7 @@ export function BranchesTab({
               Optional organizational units with local timezones and physical geofence sites.
             </CardDescription>
           </div>
-          <PermissionGate
-            permissions={permissions}
-            requireAll={[PERMISSION_CODES.BRANCHES_MANAGE]}
-          >
+          <PermissionGate permissions={permissions} requireAll={[PERMISSION_CODES.BRANCHES_MANAGE]}>
             <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="mr-1 inline h-4 w-4" aria-hidden="true" />
               Create Branch
@@ -219,11 +220,7 @@ export function BranchesTab({
                             permissions={permissions}
                             requireAll={[PERMISSION_CODES.BRANCHES_MANAGE]}
                           >
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setToggleTarget(b)}
-                            >
+                            <Button variant="outline" size="sm" onClick={() => setToggleTarget(b)}>
                               {b.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
                             </Button>
                           </PermissionGate>

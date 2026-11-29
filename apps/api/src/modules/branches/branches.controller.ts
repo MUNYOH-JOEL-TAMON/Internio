@@ -64,11 +64,7 @@ export async function listBranchLocations(req: Request, res: Response): Promise<
     throw new AppError('Tenant context missing', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
   }
   const branchId = String(req.params.branchId ?? '');
-  const data = await branchesService.listBranchLocations(
-    req.tenant.companyId,
-    branchId,
-    req.rbac,
-  );
+  const data = await branchesService.listBranchLocations(req.tenant.companyId, branchId, req.rbac);
   sendSuccess(res, data, 'Branch locations retrieved');
 }
 

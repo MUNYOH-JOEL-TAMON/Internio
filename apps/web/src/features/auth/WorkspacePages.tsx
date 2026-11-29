@@ -404,10 +404,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                       id: 'branches',
                       label: 'Branches & Locations',
                       content: (
-                        <BranchesTab
-                          activeCompanyId={activeCompanyId}
-                          permissions={permissions}
-                        />
+                        <BranchesTab activeCompanyId={activeCompanyId} permissions={permissions} />
                       ),
                     },
                   ]
