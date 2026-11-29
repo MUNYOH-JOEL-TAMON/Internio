@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { seedRbacCatalog } from '../apps/api/src/modules/roles-permissions/rbac.seed.js';
 

@@ -260,11 +260,13 @@ export async function assignRolesToMembership(
       });
 
       if (uniqueBranchIds.length > 0) {
+        const effectiveFrom = new Date();
         await tx.branchMembership.createMany({
           data: uniqueBranchIds.map((branchId) => ({
             companyMembershipId: membership.id,
             branchId,
             companyId,
+            effectiveFrom,
           })),
         });
       }
