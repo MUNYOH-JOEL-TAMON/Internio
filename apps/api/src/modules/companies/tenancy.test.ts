@@ -4,10 +4,16 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { hashPassword } from '../../utils/crypto.js';
+import { seedRbacCatalog } from '../roles-permissions/rbac.seed.js';
 
 const app = createApp();
 
 async function resetDb() {
+  await prisma.branchMembership.deleteMany();
+  await prisma.userRole.deleteMany();
+  await prisma.rolePermission.deleteMany();
+  await prisma.role.deleteMany();
+  await prisma.permission.deleteMany();
   await prisma.branch.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.emailOutbox.deleteMany();
@@ -46,7 +52,7 @@ async function seedVerifiedCompanyAndUser(params: {
     },
   });
 
-  await prisma.companyMembership.create({
+  const membership = await prisma.companyMembership.create({
     data: {
       userId: user.id,
       companyId: company.id,
@@ -56,12 +62,19 @@ async function seedVerifiedCompanyAndUser(params: {
     },
   });
 
-  return { user, company };
+  const roleCode = params.isOwner === false ? 'MANAGEMENT_VIEWER' : 'COMPANY_ADMIN';
+  const role = await prisma.role.findFirstOrThrow({ where: { companyId: null, code: roleCode } });
+  await prisma.userRole.create({
+    data: { companyMembershipId: membership.id, roleId: role.id },
+  });
+
+  return { user, company, membership };
 }
 
 describe('Multi-Tenancy & Cross-Company Isolation', () => {
   beforeEach(async () => {
     await resetDb();
+    await seedRbacCatalog(prisma);
   });
 
   afterAll(async () => {
@@ -140,8 +153,8 @@ describe('Multi-Tenancy & Cross-Company Isolation', () => {
       },
     });
 
-    // User is non-owner member in Company Two
-    await prisma.companyMembership.create({
+    // User is Management Viewer (read-only) in Company Two
+    const membershipTwo = await prisma.companyMembership.create({
       data: {
         userId: user.id,
         companyId: companyTwo.id,
@@ -149,6 +162,12 @@ describe('Multi-Tenancy & Cross-Company Isolation', () => {
         isOwner: false,
         joinedAt: new Date(),
       },
+    });
+    const viewerRole = await prisma.role.findFirstOrThrow({
+      where: { companyId: null, code: 'MANAGEMENT_VIEWER' },
+    });
+    await prisma.userRole.create({
+      data: { companyMembershipId: membershipTwo.id, roleId: viewerRole.id },
     });
 
     const loginRes = await request(app).post('/api/v1/auth/login').send({
@@ -159,13 +178,11 @@ describe('Multi-Tenancy & Cross-Company Isolation', () => {
     expect(loginRes.body.data.activeCompanyId).toBeNull();
     expect(loginRes.body.data.memberships).toHaveLength(2);
 
-    // Without active workspace selected, /companies/current asks to select workspace
     const unselectedRes = await request(app)
       .get('/api/v1/companies/current')
       .set('Authorization', `Bearer ${token}`);
     expect(unselectedRes.status).toBe(400);
 
-    // Switch to Company One (owner)
     const switchOne = await request(app)
       .post('/api/v1/auth/switch-workspace')
       .set('Authorization', `Bearer ${token}`)
@@ -179,7 +196,6 @@ describe('Multi-Tenancy & Cross-Company Isolation', () => {
     expect(updateOne.status).toBe(200);
     expect(updateOne.body.data.name).toBe('Workspace One Updated');
 
-    // Switch to Company Two (non-owner) -> read works, update is denied
     const switchTwo = await request(app)
       .post('/api/v1/auth/switch-workspace')
       .set('Authorization', `Bearer ${token}`)
