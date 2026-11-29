@@ -36,4 +36,14 @@ All responses follow the canonical JSON envelopes:
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/companies/current` | Bearer JWT + Tenant | Returns the active company profile (`name`, `slug`, `status`, `defaultTimezone`). |
-| `PATCH` | `/api/v1/companies/current` | Bearer JWT + Tenant | Updates company name or IANA timezone (requires company owner/admin). |
+| `PATCH` | `/api/v1/companies/current` | Bearer JWT + Tenant + `company.settings.update` | Updates company name or IANA timezone. |
+
+## RBAC & Role Assignment Endpoints
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/roles/me` | Bearer JWT + Tenant | Returns effective permissions, assigned roles, and branch scope for the active company. |
+| `GET` | `/api/v1/roles` | Bearer JWT + Tenant + `roles.read` | Lists system role templates, custom company roles, and assignable permissions. |
+| `POST` | `/api/v1/roles` | Bearer JWT + Tenant + `roles.manage` | Creates a custom company role from company-safe permissions. |
+| `PATCH` | `/api/v1/roles/:id/permissions` | Bearer JWT + Tenant + `roles.manage` | Updates permissions for a custom role owned by the active company. |
+| `POST` | `/api/v1/memberships/:id/roles` | Bearer JWT + Tenant + `roles.assign` | Assigns roles and optional branch scope to a company membership. |

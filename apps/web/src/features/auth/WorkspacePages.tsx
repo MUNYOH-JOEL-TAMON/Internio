@@ -1,10 +1,17 @@
-import type { CompanyProfileData } from '@internio/shared';
+import {
+  PERMISSION_CODES,
+  type CompanyProfileData,
+  type EffectiveRbacContextDto,
+  type PermissionCatalogItemDto,
+  type RoleSummaryDto,
+} from '@internio/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/authContext';
 import { PublicLayout, WorkspaceLayout, type NavItem } from '../../components/layout';
+import { PermissionGate } from '../../components/shared';
 import {
   Alert,
   Badge,
@@ -17,6 +24,14 @@ import {
   Input,
   Select,
   Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
 } from '../../components/ui';
 import { ApiClientError, apiFetch } from '../../lib/apiClient';
 
@@ -115,11 +130,35 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const activeCompany =
     memberships.find((m) => m.companyId === activeCompanyId) ?? memberships[0] ?? null;
 
+  const rbacQuery = useQuery({
+    queryKey: ['rbac', 'me', activeCompanyId],
+    enabled: Boolean(user && !platformMode && activeCompany),
+    queryFn: async () => {
+      const response = await apiFetch<EffectiveRbacContextDto>('/roles/me');
+      return response.data;
+    },
+  });
+
+  const permissions = rbacQuery.data?.permissions ?? [];
+  const canReadRoles = permissions.includes(PERMISSION_CODES.ROLES_READ);
+
   const companyQuery = useQuery({
     queryKey: ['company', 'current', activeCompanyId],
     enabled: Boolean(user && !platformMode && activeCompany),
     queryFn: async () => {
       const response = await apiFetch<CompanyProfileData>('/companies/current');
+      return response.data;
+    },
+  });
+
+  const rolesCatalogQuery = useQuery({
+    queryKey: ['roles', 'catalog', activeCompanyId],
+    enabled: Boolean(user && !platformMode && activeCompany && canReadRoles),
+    queryFn: async () => {
+      const response = await apiFetch<{
+        roles: RoleSummaryDto[];
+        permissions: PermissionCatalogItemDto[];
+      }>('/roles');
       return response.data;
     },
   });
@@ -164,6 +203,10 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
     navigate('/login');
   };
 
+  const roleBadgeLabel = platformMode
+    ? 'Central Admin'
+    : (rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member');
+
   return (
     <WorkspaceLayout
       workspaceName={
@@ -171,9 +214,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
           ? 'Internio Central'
           : (companyQuery.data?.name ?? activeCompany?.companyName ?? 'Internio')
       }
-      roleLabel={
-        platformMode ? 'Central Admin' : activeCompany?.isOwner ? 'Company Admin' : 'Member'
-      }
+      roleLabel={roleBadgeLabel}
       navItems={navItems}
       headerSlot={
         <div className="flex items-center gap-3">
@@ -209,93 +250,170 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
             </CardContent>
           </Card>
         ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                {companyQuery.data?.name ?? activeCompany?.companyName ?? 'Company'} Workspace
-              </CardTitle>
-              <CardDescription>
-                Tenant-isolated company profile loaded from the backend.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {companyQuery.isLoading && <Skeleton className="h-24 w-full" />}
-              {companyQuery.isError && (
-                <Alert variant="error">
-                  {companyQuery.error instanceof ApiClientError
-                    ? companyQuery.error.message
-                    : 'Failed to load company workspace.'}
-                </Alert>
-              )}
-              {companyQuery.data && (
-                <>
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-md border border-sage bg-ivory p-3">
-                      <p className="text-xs uppercase tracking-wider text-muted">Slug</p>
-                      <p className="mt-1 text-sm font-medium text-charcoal">
-                        {companyQuery.data.slug}
-                      </p>
-                    </div>
-                    <div className="rounded-md border border-sage bg-ivory p-3">
-                      <p className="text-xs uppercase tracking-wider text-muted">Status</p>
-                      <p className="mt-1 text-sm font-medium text-forest">
-                        {companyQuery.data.status}
-                      </p>
-                    </div>
-                    <div className="rounded-md border border-sage bg-ivory p-3">
-                      <p className="text-xs uppercase tracking-wider text-muted">Timezone</p>
-                      <p className="mt-1 text-sm font-medium text-charcoal">
-                        {companyQuery.data.defaultTimezone}
-                      </p>
-                    </div>
-                  </div>
-
-                  {activeCompany?.isOwner && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setSaveMessage(null);
-                        updateMutation.mutate();
-                      }}
-                      className="space-y-4 border-t border-sage pt-4"
-                    >
-                      <h3 className="text-sm font-semibold text-forest">Organization Settings</h3>
-                      {saveMessage && <Alert variant="success">{saveMessage}</Alert>}
-                      {updateMutation.isError && (
+          <Tabs
+            items={[
+              {
+                id: 'overview',
+                label: 'Company Overview',
+                content: (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>
+                        {companyQuery.data?.name ?? activeCompany?.companyName ?? 'Company'}{' '}
+                        Workspace
+                      </CardTitle>
+                      <CardDescription>
+                        Role- and tenant-isolated company profile loaded from PostgreSQL.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-5">
+                      {companyQuery.isLoading && <Skeleton className="h-24 w-full" />}
+                      {companyQuery.isError && (
                         <Alert variant="error">
-                          {updateMutation.error instanceof ApiClientError
-                            ? updateMutation.error.message
-                            : 'Failed to update company.'}
+                          {companyQuery.error instanceof ApiClientError
+                            ? companyQuery.error.message
+                            : 'Failed to load company workspace.'}
                         </Alert>
                       )}
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <Input
-                          label="Company Name"
-                          value={nameInput}
-                          onChange={(e) => setNameInput(e.target.value)}
-                          required
-                        />
-                        <Select
-                          label="Default Timezone"
-                          value={timezoneInput}
-                          onChange={(e) => setTimezoneInput(e.target.value)}
-                          options={TIMEZONE_OPTIONS}
-                        />
-                      </div>
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        loading={updateMutation.isPending}
-                      >
-                        Save Company Settings
-                      </Button>
-                    </form>
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
+                      {companyQuery.data && (
+                        <>
+                          <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="rounded-md border border-sage bg-ivory p-3">
+                              <p className="text-xs uppercase tracking-wider text-muted">Slug</p>
+                              <p className="mt-1 text-sm font-medium text-charcoal">
+                                {companyQuery.data.slug}
+                              </p>
+                            </div>
+                            <div className="rounded-md border border-sage bg-ivory p-3">
+                              <p className="text-xs uppercase tracking-wider text-muted">Status</p>
+                              <p className="mt-1 text-sm font-medium text-forest">
+                                {companyQuery.data.status}
+                              </p>
+                            </div>
+                            <div className="rounded-md border border-sage bg-ivory p-3">
+                              <p className="text-xs uppercase tracking-wider text-muted">
+                                Timezone
+                              </p>
+                              <p className="mt-1 text-sm font-medium text-charcoal">
+                                {companyQuery.data.defaultTimezone}
+                              </p>
+                            </div>
+                          </div>
+
+                          <PermissionGate
+                            permissions={permissions}
+                            requireAll={[PERMISSION_CODES.COMPANY_SETTINGS_UPDATE]}
+                            fallback={
+                              <Alert variant="info">
+                                Read-only view: your assigned roles do not include{' '}
+                                <code>company.settings.update</code>.
+                              </Alert>
+                            }
+                          >
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                setSaveMessage(null);
+                                updateMutation.mutate();
+                              }}
+                              className="space-y-4 border-t border-sage pt-4"
+                            >
+                              <h3 className="text-sm font-semibold text-forest">
+                                Organization Settings
+                              </h3>
+                              {saveMessage && <Alert variant="success">{saveMessage}</Alert>}
+                              {updateMutation.isError && (
+                                <Alert variant="error">
+                                  {updateMutation.error instanceof ApiClientError
+                                    ? updateMutation.error.message
+                                    : 'Failed to update company.'}
+                                </Alert>
+                              )}
+                              <div className="grid gap-4 sm:grid-cols-2">
+                                <Input
+                                  label="Company Name"
+                                  value={nameInput}
+                                  onChange={(e) => setNameInput(e.target.value)}
+                                  required
+                                />
+                                <Select
+                                  label="Default Timezone"
+                                  value={timezoneInput}
+                                  onChange={(e) => setTimezoneInput(e.target.value)}
+                                  options={TIMEZONE_OPTIONS}
+                                />
+                              </div>
+                              <Button
+                                type="submit"
+                                variant="primary"
+                                size="sm"
+                                loading={updateMutation.isPending}
+                              >
+                                Save Company Settings
+                              </Button>
+                            </form>
+                          </PermissionGate>
+                        </>
+                      )}
+                    </CardContent>
+                  </Card>
+                ),
+              },
+              ...(canReadRoles
+                ? [
+                    {
+                      id: 'roles',
+                      label: 'Roles & Permissions',
+                      content: (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>Company Roles &amp; Templates</CardTitle>
+                            <CardDescription>
+                              System role templates and company-defined custom roles.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            {rolesCatalogQuery.isLoading && <Skeleton className="h-32 w-full" />}
+                            {rolesCatalogQuery.data && (
+                              <TableContainer>
+                                <Table>
+                                  <TableHeader>
+                                    <TableRow>
+                                      <TableHead>Role</TableHead>
+                                      <TableHead>Scope</TableHead>
+                                      <TableHead>Type</TableHead>
+                                      <TableHead>Permissions</TableHead>
+                                    </TableRow>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {rolesCatalogQuery.data.roles.map((role) => (
+                                      <TableRow key={role.id}>
+                                        <TableCell className="font-medium">{role.name}</TableCell>
+                                        <TableCell>
+                                          <Badge variant="neutral">{role.scopeType}</Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                          <Badge variant={role.isSystem ? 'sage' : 'terracotta'}>
+                                            {role.isSystem ? 'System' : 'Custom'}
+                                          </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted">
+                                          {role.permissionCodes.length} granted
+                                        </TableCell>
+                                      </TableRow>
+                                    ))}
+                                  </TableBody>
+                                </Table>
+                              </TableContainer>
+                            )}
+                          </CardContent>
+                        </Card>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         )}
       </div>
     </WorkspaceLayout>
