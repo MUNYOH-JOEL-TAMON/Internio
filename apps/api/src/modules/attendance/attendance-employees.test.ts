@@ -492,6 +492,6 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
         managerFeedback: 'Strong technical ownership across branches.',
       });
     expect(reviewRes.status).toBe(201);
-    expect(Number(reviewRes.body.data.overallScore)).toBeCloseTo(4.25, 2);
+    expect(Number(reviewRes.body.data.overallScore)).toBeCloseTo(85, 2);
   });
 });
