@@ -10,6 +10,7 @@ import { companiesRouter } from './modules/companies/companies.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { membershipsRbacRouter, rolesRouter } from './modules/roles-permissions/roles.routes.js';
 import { publicPlansRouter } from './modules/subscriptions/public-plans.routes.js';
+import { subscriptionsRouter } from './modules/subscriptions/subscriptions.routes.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/companies`, companiesRouter);
   app.use(`${env.API_PREFIX}/roles`, rolesRouter);
   app.use(`${env.API_PREFIX}/memberships`, membershipsRbacRouter);
+  app.use(`${env.API_PREFIX}/subscriptions`, subscriptionsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,12 +1,14 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { seedRbacCatalog } from '../apps/api/src/modules/roles-permissions/rbac.seed.js';
+import { seedSubscriptionCatalog } from '../apps/api/src/modules/subscriptions/subscriptions.seed.js';
 
 const prisma = new PrismaClient();
 
 async function main() {
   await seedRbacCatalog(prisma);
-  console.log('[seed] RBAC permissions and system role templates seeded.');
+  await seedSubscriptionCatalog(prisma);
+  console.log('[seed] RBAC and Subscription catalogs seeded.');
 }
 
 main()

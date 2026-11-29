@@ -24,6 +24,7 @@ import { AppError } from '../../common/AppError.js';
 import { env } from '../../config/env.js';
 import { prisma } from '../../lib/prisma.js';
 import { queueAndDeliverEmail } from '../../services/email/email.service.js';
+import { activateInitialTrialsForCompany } from '../subscriptions/subscriptions.service.js';
 import {
   generateOpaqueToken,
   hashPassword,
@@ -275,6 +276,13 @@ export async function verifyCompanyEmail(rawToken: string): Promise<VerifyEmailR
         skipDuplicates: true,
       });
     }
+
+    await activateInitialTrialsForCompany(
+      tx,
+      updatedCompany.id,
+      tokenRecord.userId,
+      tokenRecord.user.email,
+    );
 
     const trialDays = await getConfiguredTrialDays(tx);
 
