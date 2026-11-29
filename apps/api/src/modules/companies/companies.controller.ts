@@ -16,10 +16,6 @@ export async function updateCurrentCompany(req: Request, res: Response): Promise
   if (!req.tenant) {
     throw new AppError('Tenant context missing', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
   }
-  const data = await companiesService.updateCurrentCompany(
-    req.tenant.companyId,
-    req.tenant.isOwner,
-    req.body,
-  );
+  const data = await companiesService.updateCurrentCompany(req.tenant.companyId, req.body);
   sendSuccess(res, data, 'Company profile updated');
 }

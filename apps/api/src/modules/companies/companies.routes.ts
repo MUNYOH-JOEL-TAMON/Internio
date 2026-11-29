@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { updateCurrentCompanySchema } from '@internio/shared';
+import { PERMISSION_CODES, updateCurrentCompanySchema } from '@internio/shared';
 import { asyncHandler } from '../../common/asyncHandler.js';
 import { authenticate } from '../../middleware/authenticate.js';
+import { authorizePermission } from '../../middleware/authorizePermission.js';
 import { resolveTenantContext } from '../../middleware/resolveTenant.js';
 import { validateRequest } from '../../middleware/validateRequest.js';
 import * as companiesController from './companies.controller.js';
@@ -10,9 +11,14 @@ export const companiesRouter = Router();
 
 companiesRouter.use(authenticate, resolveTenantContext);
 
-companiesRouter.get('/current', asyncHandler(companiesController.getCurrentCompany));
+companiesRouter.get(
+  '/current',
+  authorizePermission(PERMISSION_CODES.COMPANY_PROFILE_READ),
+  asyncHandler(companiesController.getCurrentCompany),
+);
 companiesRouter.patch(
   '/current',
+  authorizePermission(PERMISSION_CODES.COMPANY_SETTINGS_UPDATE),
   validateRequest({ body: updateCurrentCompanySchema }),
   asyncHandler(companiesController.updateCurrentCompany),
 );

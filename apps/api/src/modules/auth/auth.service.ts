@@ -253,6 +253,29 @@ export async function verifyCompanyEmail(rawToken: string): Promise<VerifyEmailR
       },
     });
 
+    const ownerMembership = await tx.companyMembership.findFirst({
+      where: {
+        userId: tokenRecord.userId,
+        companyId: updatedCompany.id,
+      },
+    });
+
+    const companyAdminRole = await tx.role.findFirst({
+      where: { companyId: null, code: 'COMPANY_ADMIN' },
+    });
+
+    if (ownerMembership && companyAdminRole) {
+      await tx.userRole.createMany({
+        data: [
+          {
+            companyMembershipId: ownerMembership.id,
+            roleId: companyAdminRole.id,
+          },
+        ],
+        skipDuplicates: true,
+      });
+    }
+
     const trialDays = await getConfiguredTrialDays(tx);
 
     await tx.notification.create({

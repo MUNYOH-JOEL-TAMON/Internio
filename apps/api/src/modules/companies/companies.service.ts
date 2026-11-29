@@ -36,17 +36,8 @@ export async function getCurrentCompany(companyId: string): Promise<CompanyProfi
 
 export async function updateCurrentCompany(
   companyId: string,
-  isOwner: boolean,
   input: UpdateCurrentCompanyInput,
 ): Promise<CompanyProfileData> {
-  if (!isOwner) {
-    throw new AppError(
-      'You do not have permission to update company settings',
-      403,
-      ERROR_CODES.PERMISSION_DENIED,
-    );
-  }
-
   const updated = await updateCompanyById(companyId, {
     ...(input.name !== undefined ? { name: input.name } : {}),
     ...(input.defaultTimezone !== undefined ? { defaultTimezone: input.defaultTimezone } : {}),

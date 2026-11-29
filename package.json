@@ -19,6 +19,7 @@
     "test": "npm run test --workspace=@internio/shared && npm run test --workspace=@internio/api && npm run test --workspace=@internio/web",
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
     "prisma:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "prisma:seed": "tsx prisma/seed.ts",
     "prisma:status": "prisma migrate status --schema=prisma/schema.prisma"
   },
   "devDependencies": {
