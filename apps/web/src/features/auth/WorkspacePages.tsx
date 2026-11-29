@@ -26,10 +26,12 @@ import {
   Tabs,
 } from '../../components/ui';
 import { ApiClientError, apiFetch } from '../../lib/apiClient';
+import { AttendanceTab } from '../attendance/AttendanceTab';
 import { BranchesTab } from '../branches/BranchesTab';
 import { CentralAdminDashboard } from '../central-admin/CentralAdminDashboard';
 import { CompanyMembersTab } from '../companies/CompanyMembersTab';
 import { CompanyRolesTab } from '../companies/CompanyRolesTab';
+import { EmployeesTab } from '../employees/EmployeesTab';
 import { InternsTab } from '../interns/InternsTab';
 import { SubscriptionsTab } from '../subscriptions/SubscriptionsTab';
 
@@ -142,6 +144,10 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const canReadUsers = permissions.includes(PERMISSION_CODES.USERS_READ);
   const canReadBranches = permissions.includes(PERMISSION_CODES.BRANCHES_READ);
   const canReadInterns = permissions.includes(PERMISSION_CODES.INTERNS_READ);
+  const canReadAttendance = permissions.includes(PERMISSION_CODES.ATTENDANCE_READ);
+  const canReadEmployees =
+    permissions.includes(PERMISSION_CODES.EMPLOYEES_READ) ||
+    permissions.includes(PERMISSION_CODES.LEAVE_READ);
   const canReadSubscriptions = permissions.includes(PERMISSION_CODES.SUBSCRIPTIONS_READ);
 
   const companyQuery = useQuery({
@@ -410,6 +416,34 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                           activeCompanyId={activeCompanyId}
                           permissions={permissions}
                           currentMembershipId={activeCompany?.membershipId}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+              ...(canReadAttendance
+                ? [
+                    {
+                      id: 'attendance',
+                      label: 'Attendance',
+                      content: (
+                        <AttendanceTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+              ...(canReadEmployees
+                ? [
+                    {
+                      id: 'employees',
+                      label: 'Employees & Leave',
+                      content: (
+                        <EmployeesTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
                         />
                       ),
                     },
