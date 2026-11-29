@@ -252,7 +252,12 @@ describe('Phase 5: Reports, PDF/Excel Exports, Notifications & Background Jobs',
         `/api/v1/reports/export?reportType=ATTENDANCE&format=xlsx&from=${todayLocal}&to=${todayLocal}`,
       )
       .set('Authorization', `Bearer ${adminToken}`)
-      .buffer(true);
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
     expect(xlsxRes.status).toBe(200);
     expect(xlsxRes.headers['content-type']).toContain('spreadsheetml');
     expect(Buffer.isBuffer(xlsxRes.body)).toBe(true);
