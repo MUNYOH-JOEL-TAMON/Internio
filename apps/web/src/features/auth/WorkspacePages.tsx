@@ -203,7 +203,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
 
   const roleBadgeLabel = platformMode
     ? 'Central Admin'
-    : (rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member');
+    : rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member';
 
   return (
     <WorkspaceLayout
@@ -276,7 +276,9 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                                 </p>
                               </div>
                               <div className="rounded-md border border-sage bg-ivory p-3">
-                                <p className="text-xs uppercase tracking-wider text-muted">Status</p>
+                                <p className="text-xs uppercase tracking-wider text-muted">
+                                  Status
+                                </p>
                                 <p className="mt-1 text-sm font-medium text-forest">
                                   {companyQuery.data.status}
                                 </p>

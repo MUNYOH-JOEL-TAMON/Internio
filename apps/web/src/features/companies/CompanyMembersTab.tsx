@@ -130,10 +130,7 @@ export function CompanyMembersTab({
               Invite administrators and staff, and manage membership access states.
             </CardDescription>
           </div>
-          <PermissionGate
-            permissions={permissions}
-            requireAll={[PERMISSION_CODES.USERS_INVITE]}
-          >
+          <PermissionGate permissions={permissions} requireAll={[PERMISSION_CODES.USERS_INVITE]}>
             <Button variant="primary" size="sm" onClick={() => setInviteOpen(true)}>
               <UserPlus className="mr-1 inline h-4 w-4" aria-hidden="true" />
               Invite User
@@ -195,9 +192,7 @@ export function CompanyMembersTab({
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() =>
-                                    setStatusTarget({ member, nextStatus: 'ACTIVE' })
-                                  }
+                                  onClick={() => setStatusTarget({ member, nextStatus: 'ACTIVE' })}
                                 >
                                   Activate
                                 </Button>

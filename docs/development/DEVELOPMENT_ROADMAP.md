@@ -1,9 +1,9 @@
 # Internio Development Roadmap
 
-1. **Phase 1 — Platform Foundation** *(Complete — Milestones 1.1 to 1.8 Done)*
-2. **Phase 2 — Company Administration & Branch Management** *(In Progress — Milestones 2.1 & 2.2 Complete)*
-   - 2.1 Company workspace, branding & notifications *(Done)*
-   - 2.2 User, invitation & custom role management *(Done)*
+1. **Phase 1 — Platform Foundation** _(Complete — Milestones 1.1 to 1.8 Done)_
+2. **Phase 2 — Company Administration & Branch Management** _(In Progress — Milestones 2.1 & 2.2 Complete)_
+   - 2.1 Company workspace, branding & notifications _(Done)_
+   - 2.2 User, invitation & custom role management _(Done)_
    - 2.3 Branch management
    - 2.4 Physical locations, geofencing & timezones
    - 2.5 Branch dashboards & scope views

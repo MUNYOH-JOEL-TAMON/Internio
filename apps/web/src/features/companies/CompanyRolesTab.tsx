@@ -105,10 +105,7 @@ export function CompanyRolesTab({
               System role templates and company-defined custom roles.
             </CardDescription>
           </div>
-          <PermissionGate
-            permissions={permissions}
-            requireAll={[PERMISSION_CODES.ROLES_MANAGE]}
-          >
+          <PermissionGate permissions={permissions} requireAll={[PERMISSION_CODES.ROLES_MANAGE]}>
             <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="mr-1 inline h-4 w-4" aria-hidden="true" />
               Create Custom Role

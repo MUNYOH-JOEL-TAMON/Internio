@@ -13,7 +13,12 @@ export const switchWorkspaceSchema = z.object({
 
 export const updateCurrentCompanySchema = z
   .object({
-    name: z.string().trim().min(2, 'Company name must be at least 2 characters').max(120).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Company name must be at least 2 characters')
+      .max(120)
+      .optional(),
     defaultTimezone: z
       .string()
       .trim()
@@ -23,9 +28,7 @@ export const updateCurrentCompanySchema = z
   })
   .refine(
     (data) =>
-      data.name !== undefined ||
-      data.defaultTimezone !== undefined ||
-      data.branding !== undefined,
+      data.name !== undefined || data.defaultTimezone !== undefined || data.branding !== undefined,
     {
       message: 'At least one field must be provided for update',
     },
