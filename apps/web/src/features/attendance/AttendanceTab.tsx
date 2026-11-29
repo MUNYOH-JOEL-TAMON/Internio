@@ -87,7 +87,12 @@ export function AttendanceTab({
   const checkInMutation = useMutation({
     mutationFn: async () => {
       setGeoError(null);
-      let coords: { latitude?: number; longitude?: number; accuracyMeters?: number; capturedAt?: string } = {};
+      let coords: {
+        latitude?: number;
+        longitude?: number;
+        accuracyMeters?: number;
+        capturedAt?: string;
+      } = {};
 
       if (typeof navigator !== 'undefined' && navigator.geolocation) {
         try {
@@ -123,7 +128,9 @@ export function AttendanceTab({
     onSuccess: (session) => {
       setFeedback(
         `Checked in (${session.personType}) for ${session.localDate}${
-          session.checkInDistanceMeters != null ? ` — ${Math.round(session.checkInDistanceMeters)}m from site` : ''
+          session.checkInDistanceMeters != null
+            ? ` — ${Math.round(session.checkInDistanceMeters)}m from site`
+            : ''
         }.`,
       );
       void queryClient.invalidateQueries({ queryKey: ['attendance', activeCompanyId] });
@@ -182,10 +189,7 @@ export function AttendanceTab({
         </Alert>
       )}
 
-      <PermissionGate
-        permissions={permissions}
-        required={[PERMISSION_CODES.ATTENDANCE_CHECKIN]}
-      >
+      <PermissionGate permissions={permissions} required={[PERMISSION_CODES.ATTENDANCE_CHECKIN]}>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -193,7 +197,8 @@ export function AttendanceTab({
               Geofenced Daily Check-In & Check-Out
             </CardTitle>
             <CardDescription>
-              Check in from your browser GPS coordinates. Branch-local dates and geofence radii are validated server-side.
+              Check in from your browser GPS coordinates. Branch-local dates and geofence radii are
+              validated server-side.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-3 md:items-end">

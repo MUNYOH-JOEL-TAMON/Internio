@@ -123,7 +123,9 @@ export function EmployeesTab({
     onSuccess: (created) => {
       setRegisterOpen(false);
       registerForm.reset();
-      setFeedback(`Employee ${created.employeeCode} (${created.firstName} ${created.lastName}) onboarded.`);
+      setFeedback(
+        `Employee ${created.employeeCode} (${created.firstName} ${created.lastName}) onboarded.`,
+      );
       void queryClient.invalidateQueries({ queryKey: ['employees', activeCompanyId] });
     },
   });
@@ -248,7 +250,9 @@ export function EmployeesTab({
                           <Badge variant="neutral">{emp.employmentType}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={emp.employmentStatus === 'ACTIVE' ? 'success' : 'warning'}>
+                          <Badge
+                            variant={emp.employmentStatus === 'ACTIVE' ? 'success' : 'warning'}
+                          >
                             {emp.employmentStatus}
                           </Badge>
                         </TableCell>

@@ -8,6 +8,13 @@
    - 3.3 Intern dashboard & profile view _(Done)_
    - 3.4 Daily activity submission, review & revision history _(Done)_
    - 3.5 Configurable internship evaluations _(Done)_
-4. **Phase 4 — Attendance & Employee Management** _(Next)_
-5. **Phase 5 — Reporting, Notifications & Automation**
+4. **Phase 4 — Attendance & Employee Management** _(Complete — Milestones 4.1 to 4.7 Done)_
+   - 4.1 Attendance policy & Haversine geofenced check-in/out _(Done)_
+   - 4.2 Geofence accuracy, freshness & audited corrections _(Done)_
+   - 4.3 Employee onboarding & employment history _(Done)_
+   - 4.4 Transfers & promotions preserving historical attendance _(Done)_
+   - 4.5 Configurable leave types, balances & idempotent approval ledger _(Done)_
+   - 4.6 Performance review cycles & scored reviews _(Done)_
+   - 4.7 Frontend Attendance & Employee/Leave workspace tabs _(Done)_
+5. **Phase 5 — Reporting, Notifications & Automation** _(Next)_
 6. **Phase 6 — Quality Assurance, Deployment & Future Readiness**

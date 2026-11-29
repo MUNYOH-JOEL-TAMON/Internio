@@ -19,3 +19,7 @@
 ## Sprint 3 (Phase 3 — Intern Management)
 
 - **Milestones 3.1 to 3.5 — Complete Intern Lifecycle:** Added `interns`, `internships`, `intern_daily_activities`, `intern_activity_reviews`, and `intern_evaluations` models; implemented `/api/v1/interns/*` with `INTERN_MANAGEMENT` entitlement & `max_active_interns` limits, globally unique `INT-YYYY-XXXXXX` login IDs, draft/submit/review/resubmit activity workflow, configurable criteria-based evaluations, `InternsTab` UI, and end-to-end PostgreSQL integration tests in `interns.test.ts`.
+
+## Sprint 4 (Phase 4 — Attendance & Employee Management)
+
+- **Milestones 4.1 to 4.7 — Geofenced Attendance, Employees, Leave Ledger & Performance:** Added `attendance_policies`, `attendance_sessions`, `attendance_corrections`, `departments`, `employees`, `employment_history`, `leave_types`, `leave_balances`, `leave_balance_transactions`, `leave_requests`, `performance_cycles`, and `performance_reviews` models; implemented shared Haversine distance calculator (`geo.ts`), `/api/v1/attendance/*` (separate `INTERN_MANAGEMENT` / `EMPLOYEE_MANAGEMENT` entitlement validation, accuracy/freshness checks, branch-local dates, audited corrections), `/api/v1/employees/*` (onboarding, branch transfers preserving historical sessions, idempotent leave ledger updates, weighted performance cycles/reviews), `AttendanceTab` & `EmployeesTab` UIs, and PostgreSQL integration tests in `attendance-employees.test.ts`.

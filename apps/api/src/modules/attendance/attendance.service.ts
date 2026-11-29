@@ -191,7 +191,10 @@ export async function checkIn(
   }
 
   const branch = branchId
-    ? await prisma.branch.findFirst({ where: { id: branchId, companyId }, select: { timezone: true } })
+    ? await prisma.branch.findFirst({
+        where: { id: branchId, companyId },
+        select: { timezone: true },
+      })
     : null;
   const effectiveTimezone = getEffectiveTimezone(branch?.timezone, companyDefaultTimezone);
   const now = new Date();

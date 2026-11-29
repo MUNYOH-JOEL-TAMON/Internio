@@ -441,10 +441,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                       id: 'employees',
                       label: 'Employees & Leave',
                       content: (
-                        <EmployeesTab
-                          activeCompanyId={activeCompanyId}
-                          permissions={permissions}
-                        />
+                        <EmployeesTab activeCompanyId={activeCompanyId} permissions={permissions} />
                       ),
                     },
                   ]

@@ -31,7 +31,10 @@ import { recordAuditLog } from '../audit/audit.service.js';
 
 const INVITATION_HOURS = 72;
 
-async function syncActiveEmployeeUsage(tx: Prisma.TransactionClient, companyId: string): Promise<void> {
+async function syncActiveEmployeeUsage(
+  tx: Prisma.TransactionClient,
+  companyId: string,
+): Promise<void> {
   const activeCount = await tx.employee.count({
     where: {
       companyId,
@@ -126,7 +129,11 @@ export async function registerEmployee(
   if (input.branchId) {
     const branch = await prisma.branch.findFirst({ where: { id: input.branchId, companyId } });
     if (!branch) {
-      throw new AppError('Branch does not belong to this company', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
+      throw new AppError(
+        'Branch does not belong to this company',
+        403,
+        ERROR_CODES.TENANT_SCOPE_VIOLATION,
+      );
     }
   }
 
@@ -134,7 +141,9 @@ export async function registerEmployee(
     where: { id: companyId },
     select: { name: true },
   });
-  const employeeRole = await prisma.role.findFirst({ where: { companyId: null, code: 'EMPLOYEE' } });
+  const employeeRole = await prisma.role.findFirst({
+    where: { companyId: null, code: 'EMPLOYEE' },
+  });
 
   const existingUser = await prisma.user.findUnique({ where: { email: input.email } });
   const rawToken = generateOpaqueToken(32);
@@ -142,8 +151,8 @@ export async function registerEmployee(
   const expiresAt = new Date(Date.now() + INVITATION_HOURS * 60 * 60 * 1000);
   const userAlreadyActivated = Boolean(
     existingUser &&
-      existingUser.accountStatus === UserAccountStatus.ACTIVE &&
-      existingUser.emailVerifiedAt,
+    existingUser.accountStatus === UserAccountStatus.ACTIVE &&
+    existingUser.emailVerifiedAt,
   );
 
   const employeeCode =
@@ -623,7 +632,11 @@ export async function createPerformanceReview(
   ]);
 
   if (!cycle || !employee) {
-    throw new AppError('Performance cycle or employee not found', 404, ERROR_CODES.RESOURCE_NOT_FOUND);
+    throw new AppError(
+      'Performance cycle or employee not found',
+      404,
+      ERROR_CODES.RESOURCE_NOT_FOUND,
+    );
   }
 
   const totalScore = input.scores.reduce((s, x) => s + x.score, 0);

@@ -154,16 +154,54 @@ All responses follow the canonical JSON envelopes:
 
 ## Intern Management Endpoints (Phase 3)
 
+| Method | Path                                                    | Auth                                                           | Description                                                                                  |
+| :----- | :------------------------------------------------------ | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/interns`                                       | Bearer JWT + Tenant + `interns.read`                           | Lists interns scoped by company, assigned branches, supervisor, or own record.               |
+| `POST` | `/api/v1/interns`                                       | Bearer JWT + Tenant + `interns.create` + `INTERN_MANAGEMENT`   | Registers an intern with globally unique Intern ID, internship record, and invitation email. |
+| `POST` | `/api/v1/interns/internships/:internshipId/extend`      | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Extends expected end date (`EXTENDED`).                                                      |
+| `POST` | `/api/v1/interns/internships/:internshipId/complete`    | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Marks internship `COMPLETED` and preserves historical records.                               |
+| `POST` | `/api/v1/interns/internships/:internshipId/terminate`   | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Marks internship `TERMINATED` with audit reason.                                             |
+| `GET`  | `/api/v1/interns/internships/:internshipId/activities`  | Bearer JWT + Tenant + `interns.read`                           | Lists daily activity reports and review history.                                             |
+| `POST` | `/api/v1/interns/internships/:internshipId/activities`  | Bearer JWT + Tenant + `INTERN_MANAGEMENT`                      | Creates a draft or submitted daily activity report (own intern only).                        |
+| `POST` | `/api/v1/interns/activities/:activityId/submit`         | Bearer JWT + Tenant + `INTERN_MANAGEMENT`                      | Submits or resubmits a daily activity report.                                                |
+| `POST` | `/api/v1/interns/activities/:activityId/review`         | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Records supervisor review (`APPROVED` / `REJECTED` / `REVISION_REQUESTED`).                  |
+| `GET`  | `/api/v1/interns/internships/:internshipId/evaluations` | Bearer JWT + Tenant + `interns.read`                           | Lists internship evaluations.                                                                |
+| `POST` | `/api/v1/interns/internships/:internshipId/evaluations` | Bearer JWT + Tenant + `interns.evaluate` + `INTERN_MANAGEMENT` | Records configurable criteria-based intern evaluation.                                       |
+
+## Attendance & Employee Management Endpoints (Phase 4)
+
+| Method | Path                                                    | Auth                                                               | Description                                                                                                            |
+| :----- | :------------------------------------------------------ | :----------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/attendance`                                    | Bearer JWT + Tenant + `attendance.read`                            | Lists branch-local attendance sessions scoped by tenant, branch, supervisor/manager, or self.                          |
+| `POST` | `/api/v1/attendance/check-in`                           | Bearer JWT + Tenant + `attendance.checkin` + module entitlement    | Performs Haversine geofence check-in (accuracy/freshness verified) for an Intern or Employee.                          |
+| `POST` | `/api/v1/attendance/check-out`                          | Bearer JWT + Tenant + `attendance.checkin`                         | Closes active open attendance session for the branch-local date.                                                       |
+| `POST` | `/api/v1/attendance/:id/correction`                     | Bearer JWT + Tenant + `attendance.correct`                         | Applies audited manual attendance correction storing previous values and reason.                                       |
+| `GET`  | `/api/v1/employees`                                     | Bearer JWT + Tenant + `employees.read`                             | Lists employees scoped by company, assigned branches, manager, or self.                                                |
+| `POST` | `/api/v1/employees`                                     | Bearer JWT + Tenant + `employees.create` + `EMPLOYEE_MANAGEMENT`   | Onboards an employee (`EMP-...`), creates `EmploymentHistory`, updates `active_employees` usage, and sends invitation. |
+| `POST` | `/api/v1/employees/:employeeId/transfer`                | Bearer JWT + Tenant + `employees.update` + `EMPLOYEE_MANAGEMENT`   | Transfers/promotes an employee while preserving historical attendance records and appending `EmploymentHistory`.       |
+| `GET`  | `/api/v1/employees/leave-types`                         | Bearer JWT + Tenant + `leave.read`                                 | Lists configured tenant leave types.                                                                                   |
+| `POST` | `/api/v1/employees/leave-types`                         | Bearer JWT + Tenant + `employees.update` + `EMPLOYEE_MANAGEMENT`   | Creates a configurable leave type.                                                                                     |
+| `GET`  | `/api/v1/employees/leave-requests`                      | Bearer JWT + Tenant + `leave.read`                                 | Lists employee leave requests scoped by role.                                                                          |
+| `POST` | `/api/v1/employees/leave-requests`                      | Bearer JWT + Tenant + `leave.request` + `EMPLOYEE_MANAGEMENT`      | Submits an employee leave request.                                                                                     |
+| `POST` | `/api/v1/employees/leave-requests/:id/approve`          | Bearer JWT + Tenant + `leave.approve` + `EMPLOYEE_MANAGEMENT`      | Idempotently approves a pending leave request, deducting `LeaveBalance` and appending `LeaveBalanceTransaction`.       |
+| `POST` | `/api/v1/employees/performance-cycles`                  | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Creates a configurable weighted performance review cycle.                                                              |
+| `POST` | `/api/v1/employees/performance-cycles/:cycleId/reviews` | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Records a scored employee performance review within a cycle.                                                           |
+
+## Attendance & Employee Management Endpoints (Phase 4)
+
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/interns` | Bearer JWT + Tenant + `interns.read` | Lists interns scoped by company, assigned branches, supervisor, or own record. |
-| `POST` | `/api/v1/interns` | Bearer JWT + Tenant + `interns.create` + `INTERN_MANAGEMENT` | Registers an intern with globally unique Intern ID, internship record, and invitation email. |
-| `POST` | `/api/v1/interns/internships/:internshipId/extend` | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT` | Extends expected end date (`EXTENDED`). |
-| `POST` | `/api/v1/interns/internships/:internshipId/complete` | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT` | Marks internship `COMPLETED` and preserves historical records. |
-| `POST` | `/api/v1/interns/internships/:internshipId/terminate` | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT` | Marks internship `TERMINATED` with audit reason. |
-| `GET` | `/api/v1/interns/internships/:internshipId/activities` | Bearer JWT + Tenant + `interns.read` | Lists daily activity reports and review history. |
-| `POST` | `/api/v1/interns/internships/:internshipId/activities` | Bearer JWT + Tenant + `INTERN_MANAGEMENT` | Creates a draft or submitted daily activity report (own intern only). |
-| `POST` | `/api/v1/interns/activities/:activityId/submit` | Bearer JWT + Tenant + `INTERN_MANAGEMENT` | Submits or resubmits a daily activity report. |
-| `POST` | `/api/v1/interns/activities/:activityId/review` | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT` | Records supervisor review (`APPROVED` / `REJECTED` / `REVISION_REQUESTED`). |
-| `GET` | `/api/v1/interns/internships/:internshipId/evaluations` | Bearer JWT + Tenant + `interns.read` | Lists internship evaluations. |
-| `POST` | `/api/v1/interns/internships/:internshipId/evaluations` | Bearer JWT + Tenant + `interns.evaluate` + `INTERN_MANAGEMENT` | Records configurable criteria-based intern evaluation. |
+| `GET` | `/api/v1/attendance` | Bearer JWT + Tenant + `attendance.read` | Lists branch-local attendance sessions scoped by tenant, branch, supervisor/manager, or self. |
+| `POST` | `/api/v1/attendance/check-in` | Bearer JWT + Tenant + `attendance.checkin` + module entitlement | Performs Haversine geofence check-in (accuracy/freshness verified) for an Intern or Employee. |
+| `POST` | `/api/v1/attendance/check-out` | Bearer JWT + Tenant + `attendance.checkin` | Closes active open attendance session for the branch-local date. |
+| `POST` | `/api/v1/attendance/:id/correction` | Bearer JWT + Tenant + `attendance.correct` | Applies audited manual attendance correction storing previous values and reason. |
+| `GET` | `/api/v1/employees` | Bearer JWT + Tenant + `employees.read` | Lists employees scoped by company, assigned branches, manager, or self. |
+| `POST` | `/api/v1/employees` | Bearer JWT + Tenant + `employees.create` + `EMPLOYEE_MANAGEMENT` | Onboards an employee (`EMP-...`), creates `EmploymentHistory`, updates `active_employees` usage, and sends invitation. |
+| `POST` | `/api/v1/employees/:employeeId/transfer` | Bearer JWT + Tenant + `employees.update` + `EMPLOYEE_MANAGEMENT` | Transfers/promotes an employee while preserving historical attendance records and appending `EmploymentHistory`. |
+| `GET` | `/api/v1/employees/leave-types` | Bearer JWT + Tenant + `leave.read` | Lists configured tenant leave types. |
+| `POST` | `/api/v1/employees/leave-types` | Bearer JWT + Tenant + `employees.update` + `EMPLOYEE_MANAGEMENT` | Creates a configurable leave type. |
+| `GET` | `/api/v1/employees/leave-requests` | Bearer JWT + Tenant + `leave.read` | Lists employee leave requests scoped by role. |
+| `POST` | `/api/v1/employees/leave-requests` | Bearer JWT + Tenant + `leave.request` + `EMPLOYEE_MANAGEMENT` | Submits an employee leave request. |
+| `POST` | `/api/v1/employees/leave-requests/:id/approve` | Bearer JWT + Tenant + `leave.approve` + `EMPLOYEE_MANAGEMENT` | Idempotently approves a pending leave request, deducting `LeaveBalance` and appending `LeaveBalanceTransaction`. |
+| `POST` | `/api/v1/employees/performance-cycles` | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Creates a configurable weighted performance review cycle. |
+| `POST` | `/api/v1/employees/performance-cycles/:cycleId/reviews` | Bearer JWT + Tenant + `performance.manage` + `EMPLOYEE_MANAGEMENT` | Records a scored employee performance review within a cycle. |

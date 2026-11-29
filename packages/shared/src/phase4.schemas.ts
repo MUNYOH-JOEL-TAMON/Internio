@@ -20,14 +20,7 @@ export const attendanceCheckOutSchema = z.object({
 export const attendanceCorrectionSchema = z.object({
   newCheckInAt: z.string().datetime().optional(),
   newCheckOutAt: z.string().datetime().optional().nullable(),
-  newStatus: z.enum([
-    'CHECKED_IN',
-    'CHECKED_OUT',
-    'INCOMPLETE',
-    'LATE',
-    'ABSENT',
-    'EXCUSED',
-  ]),
+  newStatus: z.enum(['CHECKED_IN', 'CHECKED_OUT', 'INCOMPLETE', 'LATE', 'ABSENT', 'EXCUSED']),
   reason: z.string().trim().min(3, 'Correction reason is required').max(500),
 });
 
@@ -58,7 +51,12 @@ export const transferEmployeeSchema = z.object({
 });
 
 export const createLeaveTypeSchema = z.object({
-  code: z.string().trim().min(2).max(32).transform((v) => v.toUpperCase()),
+  code: z
+    .string()
+    .trim()
+    .min(2)
+    .max(32)
+    .transform((v) => v.toUpperCase()),
   name: z.string().trim().min(2).max(80),
   isPaid: z.boolean().default(true),
   defaultDaysPerYear: z.coerce.number().min(0).max(365).default(15),
@@ -81,7 +79,9 @@ export const createPerformanceCycleSchema = z.object({
   name: z.string().trim().min(2).max(120),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  criteria: z.array(z.object({ name: z.string().min(1), weight: z.coerce.number().positive() })).min(1),
+  criteria: z
+    .array(z.object({ name: z.string().min(1), weight: z.coerce.number().positive() }))
+    .min(1),
 });
 
 export const createPerformanceReviewSchema = z.object({
