@@ -26,6 +26,7 @@ import {
   Tabs,
 } from '../../components/ui';
 import { ApiClientError, apiFetch } from '../../lib/apiClient';
+import { BranchesTab } from '../branches/BranchesTab';
 import { CentralAdminDashboard } from '../central-admin/CentralAdminDashboard';
 import { CompanyMembersTab } from '../companies/CompanyMembersTab';
 import { CompanyRolesTab } from '../companies/CompanyRolesTab';
@@ -138,6 +139,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const permissions = rbacQuery.data?.permissions ?? [];
   const canReadRoles = permissions.includes(PERMISSION_CODES.ROLES_READ);
   const canReadUsers = permissions.includes(PERMISSION_CODES.USERS_READ);
+  const canReadBranches = permissions.includes(PERMISSION_CODES.BRANCHES_READ);
   const canReadSubscriptions = permissions.includes(PERMISSION_CODES.SUBSCRIPTIONS_READ);
 
   const companyQuery = useQuery({
@@ -396,6 +398,20 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                   </div>
                 ),
               },
+              ...(canReadBranches
+                ? [
+                    {
+                      id: 'branches',
+                      label: 'Branches & Locations',
+                      content: (
+                        <BranchesTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
               ...(canReadUsers
                 ? [
                     {
