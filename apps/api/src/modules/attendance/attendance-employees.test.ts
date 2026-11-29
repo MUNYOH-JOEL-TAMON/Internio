@@ -98,9 +98,9 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
       data: {
         name: 'Phase4 Corp',
         slug: 'phase4-corp',
-        countryCode: 'CM',
-        timezone: 'Africa/Douala',
+        defaultTimezone: 'Africa/Douala',
         status: CompanyStatus.ACTIVE,
+        verifiedAt: new Date(),
       },
     });
 
@@ -111,7 +111,6 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
           name: 'Douala HQ',
           code: 'DLA-HQ',
           timezone: 'Africa/Douala',
-          isHeadquarters: true,
         },
       }),
       prisma.branch.create({
@@ -120,7 +119,6 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
           name: 'Yaounde Office',
           code: 'YDE-01',
           timezone: 'Africa/Douala',
-          isHeadquarters: false,
         },
       }),
     ]);
@@ -132,8 +130,7 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
         name: 'Douala Gate',
         latitude: 4.0511,
         longitude: 9.7679,
-        radiusMeters: 100,
-        isPrimary: true,
+        geofenceRadiusMeters: 100,
         isActive: true,
       },
     });
@@ -144,7 +141,7 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
           companyId: company.id,
           userId: adminUser.id,
           status: MembershipStatus.ACTIVE,
-          isDefault: true,
+          isOwner: true,
         },
       }),
       prisma.companyMembership.create({
@@ -152,14 +149,13 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
           companyId: company.id,
           userId: internUser.id,
           status: MembershipStatus.ACTIVE,
-          isDefault: true,
         },
       }),
     ]);
 
     const [adminRole, internRole] = await Promise.all([
-      prisma.role.findUniqueOrThrow({ where: { code: 'COMPANY_ADMIN' } }),
-      prisma.role.findUniqueOrThrow({ where: { code: 'INTERN' } }),
+      prisma.role.findFirstOrThrow({ where: { companyId: null, code: 'COMPANY_ADMIN' } }),
+      prisma.role.findFirstOrThrow({ where: { companyId: null, code: 'INTERN' } }),
     ]);
 
     await Promise.all([
@@ -170,17 +166,20 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
         data: { companyMembershipId: internMembership.id, roleId: internRole.id },
       }),
       prisma.branchMembership.create({
-        data: { branchId: branchA.id, companyMembershipId: internMembership.id, isPrimary: true },
+        data: {
+          branchId: branchA.id,
+          companyMembershipId: internMembership.id,
+          companyId: company.id,
+        },
       }),
     ]);
 
     const internProfile = await prisma.intern.create({
       data: {
+        companyId: company.id,
+        companyMembershipId: internMembership.id,
+        branchId: branchA.id,
         internCode: 'INT-CM-PHASE4',
-        userId: internUser.id,
-        firstName: 'Claudine',
-        lastName: 'Intern',
-        email: internUser.email,
       },
     });
 
@@ -188,22 +187,24 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
       data: {
         companyId: company.id,
         internId: internProfile.id,
-        companyMembershipId: internMembership.id,
         branchId: branchA.id,
         title: 'Software Engineering Intern',
         startDate: new Date('2026-11-01T00:00:00.000Z'),
-        endDate: new Date('2027-02-01T00:00:00.000Z'),
+        expectedEndDate: new Date('2027-02-01T00:00:00.000Z'),
       },
     });
 
+    const [internProd, employeeProd] = await Promise.all([
+      prisma.product.findUniqueOrThrow({ where: { code: 'INTERN_MANAGEMENT' } }),
+      prisma.product.findUniqueOrThrow({ where: { code: 'EMPLOYEE_MANAGEMENT' } }),
+    ]);
+
     const [internPlan, employeePlan] = await Promise.all([
-      prisma.subscriptionPlan.findUniqueOrThrow({
-        where: { code: 'INTERN_STANDARD_MONTHLY' },
-        include: { product: true },
+      prisma.subscriptionPlan.findFirstOrThrow({
+        where: { productId: internProd.id, code: 'INTERN_STARTER' },
       }),
-      prisma.subscriptionPlan.findUniqueOrThrow({
-        where: { code: 'EMPLOYEE_STANDARD_MONTHLY' },
-        include: { product: true },
+      prisma.subscriptionPlan.findFirstOrThrow({
+        where: { productId: employeeProd.id, code: 'EMPLOYEE_STARTER' },
       }),
     ]);
 
@@ -211,7 +212,7 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
       prisma.companySubscription.create({
         data: {
           companyId: company.id,
-          productId: internPlan.productId,
+          productId: internProd.id,
           planId: internPlan.id,
           status: SubscriptionStatus.ACTIVE,
           currentPeriodStart: new Date(),
@@ -221,7 +222,7 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
       prisma.companySubscription.create({
         data: {
           companyId: company.id,
-          productId: employeePlan.productId,
+          productId: employeeProd.id,
           planId: employeePlan.id,
           status: SubscriptionStatus.ACTIVE,
           currentPeriodStart: new Date(),
@@ -232,11 +233,11 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
 
     const [adminLogin, internLogin] = await Promise.all([
       request(app).post('/api/v1/auth/login').send({
-        email: 'hradmin@phase4.cm',
+        identifier: 'hradmin@phase4.cm',
         password: 'Password123',
       }),
       request(app).post('/api/v1/auth/login').send({
-        email: 'intern@phase4.cm',
+        identifier: 'intern@phase4.cm',
         password: 'Password123',
       }),
     ]);
@@ -369,7 +370,7 @@ describe('Phase 4: Geofenced Attendance, Employee Lifecycle, Leave & Performance
     });
 
     const empLogin = await request(app).post('/api/v1/auth/login').send({
-      email: 'employee1@phase4.cm',
+      identifier: 'employee1@phase4.cm',
       password: 'Password123',
     });
     const empToken = empLogin.body.data.accessToken as string;
