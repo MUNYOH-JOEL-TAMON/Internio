@@ -28,6 +28,12 @@ enum BranchStatus {
   DEACTIVATED
 }
 
+enum RoleScopeType {
+  COMPANY
+  ASSIGNED_BRANCHES
+  OWN
+}
+
 enum MembershipStatus {
   INVITED
   ACTIVE
@@ -81,6 +87,7 @@ model Company {
 
   memberships        CompanyMembership[]
   branches           Branch[]
+  roles              Role[]
   verificationTokens VerificationToken[]
   notifications      Notification[]
 
@@ -97,7 +104,8 @@ model Branch {
   createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company           Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchMemberships BranchMembership[]
 
   @@unique([companyId, code])
   @@unique([id, companyId])
@@ -116,13 +124,92 @@ model CompanyMembership {
   createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company           Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userRoles         UserRole[]
+  branchMemberships BranchMembership[]
 
   @@unique([userId, companyId])
   @@index([companyId])
   @@index([userId])
   @@map("company_memberships")
+}
+
+model Permission {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique
+  moduleCode     String   @map("module_code")
+  description    String
+  isPlatformOnly Boolean  @default(false) @map("is_platform_only")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+
+  @@index([moduleCode])
+  @@map("permissions")
+}
+
+model Role {
+  id          String        @id @default(uuid()) @db.Uuid
+  companyId   String?       @map("company_id") @db.Uuid
+  code        String
+  name        String
+  description String?
+  scopeType   RoleScopeType @default(COMPANY) @map("scope_type")
+  isSystem    Boolean       @default(false) @map("is_system")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company         Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id                  String   @id @default(uuid()) @db.Uuid
+  companyMembershipId String   @map("company_membership_id") @db.Uuid
+  roleId              String   @map("role_id") @db.Uuid
+  assignedAt          DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  membership CompanyMembership @relation(fields: [companyMembershipId], references: [id], onDelete: Cascade)
+  role       Role              @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([companyMembershipId, roleId])
+  @@index([companyMembershipId])
+  @@map("user_roles")
+}
+
+model BranchMembership {
+  id                  String    @id @default(uuid()) @db.Uuid
+  companyMembershipId String    @map("company_membership_id") @db.Uuid
+  branchId            String    @map("branch_id") @db.Uuid
+  companyId           String    @map("company_id") @db.Uuid
+  effectiveFrom       DateTime  @default(now()) @map("effective_from") @db.Timestamptz(6)
+  effectiveTo         DateTime? @map("effective_to") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership CompanyMembership @relation(fields: [companyMembershipId], references: [id], onDelete: Cascade)
+  branch     Branch            @relation(fields: [branchId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  @@unique([companyMembershipId, branchId])
+  @@index([companyId, branchId])
+  @@map("branch_memberships")
 }
 
 model RefreshSession {
