@@ -30,6 +30,7 @@ import { BranchesTab } from '../branches/BranchesTab';
 import { CentralAdminDashboard } from '../central-admin/CentralAdminDashboard';
 import { CompanyMembersTab } from '../companies/CompanyMembersTab';
 import { CompanyRolesTab } from '../companies/CompanyRolesTab';
+import { InternsTab } from '../interns/InternsTab';
 import { SubscriptionsTab } from '../subscriptions/SubscriptionsTab';
 
 const TIMEZONE_OPTIONS = [
@@ -140,6 +141,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
   const canReadRoles = permissions.includes(PERMISSION_CODES.ROLES_READ);
   const canReadUsers = permissions.includes(PERMISSION_CODES.USERS_READ);
   const canReadBranches = permissions.includes(PERMISSION_CODES.BRANCHES_READ);
+  const canReadInterns = permissions.includes(PERMISSION_CODES.INTERNS_READ);
   const canReadSubscriptions = permissions.includes(PERMISSION_CODES.SUBSCRIPTIONS_READ);
 
   const companyQuery = useQuery({
@@ -398,6 +400,21 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
                   </div>
                 ),
               },
+              ...(canReadInterns
+                ? [
+                    {
+                      id: 'interns',
+                      label: 'Intern Management',
+                      content: (
+                        <InternsTab
+                          activeCompanyId={activeCompanyId}
+                          permissions={permissions}
+                          currentMembershipId={activeCompany?.membershipId}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
               ...(canReadBranches
                 ? [
                     {
