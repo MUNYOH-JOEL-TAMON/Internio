@@ -34,6 +34,38 @@ enum RoleScopeType {
   OWN
 }
 
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  EXPIRED
+  CANCELLED
+  SUSPENDED
+}
+
+enum BillingCycle {
+  MONTHLY
+  ANNUAL
+}
+
+enum BillingTransactionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum SubscriptionEventType {
+  TRIAL_STARTED
+  TRIAL_EXPIRED
+  ACTIVATED
+  PLAN_CHANGED
+  RENEWED
+  PAST_DUE
+  CANCELLED
+  SUSPENDED
+}
+
 enum MembershipStatus {
   INVITED
   ACTIVE
@@ -88,6 +120,11 @@ model Company {
   memberships        CompanyMembership[]
   branches           Branch[]
   roles              Role[]
+  billingAccount     BillingAccount?
+  subscriptions      CompanySubscription[]
+  subscriptionUsage  SubscriptionUsage[]
+  billingTransactions BillingTransaction[]
+  subscriptionEvents SubscriptionEvent[]
   verificationTokens VerificationToken[]
   notifications      Notification[]
 
@@ -294,4 +331,156 @@ model PlatformSetting {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("platform_settings")
+}
+
+model Product {
+  id                        String   @id @default(uuid()) @db.Uuid
+  code                      String   @unique
+  name                      String
+  description               String
+  isIndependentlyPurchasable Boolean @default(true) @map("is_independently_purchasable")
+  isOptionalCapability      Boolean  @default(false) @map("is_optional_capability")
+  trialEnabled              Boolean  @default(true) @map("trial_enabled")
+  trialDays                 Int      @default(14) @map("trial_days")
+  isActive                  Boolean  @default(true) @map("is_active")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  plans         SubscriptionPlan[]
+  subscriptions CompanySubscription[]
+
+  @@map("products")
+}
+
+model SubscriptionPlan {
+  id             String       @id @default(uuid()) @db.Uuid
+  productId      String       @map("product_id") @db.Uuid
+  code           String
+  name           String
+  description    String?
+  billingCycle   BillingCycle @default(MONTHLY) @map("billing_cycle")
+  priceMinor     Int          @default(0) @map("price_minor")
+  currency       String       @default("XAF")
+  isPublic       Boolean      @default(true) @map("is_public")
+  isTrialDefault Boolean      @default(false) @map("is_trial_default")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  product       Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  features      PlanFeature[]
+  subscriptions CompanySubscription[]
+
+  @@unique([productId, code])
+  @@index([productId])
+  @@map("subscription_plans")
+}
+
+model PlanFeature {
+  id         String  @id @default(uuid()) @db.Uuid
+  planId     String  @map("plan_id") @db.Uuid
+  featureKey String  @map("feature_key")
+  isEnabled  Boolean @default(true) @map("is_enabled")
+  limitValue Int?    @map("limit_value")
+
+  plan SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, featureKey])
+  @@index([planId])
+  @@map("plan_features")
+}
+
+model BillingAccount {
+  id                 String   @id @default(uuid()) @db.Uuid
+  companyId          String   @unique @map("company_id") @db.Uuid
+  billingEmail       String?  @map("billing_email")
+  providerCustomerId String?  @map("provider_customer_id")
+  currency           String   @default("XAF")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company      Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  transactions BillingTransaction[]
+
+  @@map("billing_accounts")
+}
+
+model CompanySubscription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  companyId          String             @map("company_id") @db.Uuid
+  productId          String             @map("product_id") @db.Uuid
+  planId             String             @map("plan_id") @db.Uuid
+  status             SubscriptionStatus @default(TRIALING)
+  trialStartsAt      DateTime?          @map("trial_starts_at") @db.Timestamptz(6)
+  trialEndsAt        DateTime?          @map("trial_ends_at") @db.Timestamptz(6)
+  currentPeriodStart DateTime?          @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd   DateTime?          @map("current_period_end") @db.Timestamptz(6)
+  cancelledAt        DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company      Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  product      Product              @relation(fields: [productId], references: [id], onDelete: Restrict)
+  plan         SubscriptionPlan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  usage        SubscriptionUsage[]
+  transactions BillingTransaction[]
+  events       SubscriptionEvent[]
+
+  @@unique([companyId, productId])
+  @@index([companyId, status])
+  @@map("company_subscriptions")
+}
+
+model SubscriptionUsage {
+  id                    String   @id @default(uuid()) @db.Uuid
+  companySubscriptionId String   @map("company_subscription_id") @db.Uuid
+  companyId             String   @map("company_id") @db.Uuid
+  metricKey             String   @map("metric_key")
+  currentCount          Int      @default(0) @map("current_count")
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subscription CompanySubscription @relation(fields: [companySubscriptionId], references: [id], onDelete: Cascade)
+  company      Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companySubscriptionId, metricKey])
+  @@index([companyId])
+  @@map("subscription_usage")
+}
+
+model BillingTransaction {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  billingAccountId      String                   @map("billing_account_id") @db.Uuid
+  companyId             String                   @map("company_id") @db.Uuid
+  companySubscriptionId String?                  @map("company_subscription_id") @db.Uuid
+  provider              String
+  providerRef           String?                  @map("provider_ref")
+  amountMinor           Int                      @map("amount_minor")
+  currency              String                   @default("XAF")
+  status                BillingTransactionStatus @default(PENDING)
+  description           String?
+  createdAt             DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  billingAccount BillingAccount       @relation(fields: [billingAccountId], references: [id], onDelete: Cascade)
+  company        Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  subscription   CompanySubscription? @relation(fields: [companySubscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@map("billing_transactions")
+}
+
+model SubscriptionEvent {
+  id                    String                @id @default(uuid()) @db.Uuid
+  companySubscriptionId String                @map("company_subscription_id") @db.Uuid
+  companyId             String                @map("company_id") @db.Uuid
+  eventType             SubscriptionEventType @map("event_type")
+  actorUserId           String?               @map("actor_user_id") @db.Uuid
+  metadata              Json?
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscription CompanySubscription @relation(fields: [companySubscriptionId], references: [id], onDelete: Cascade)
+  company      Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companySubscriptionId, createdAt])
+  @@index([companyId])
+  @@map("subscription_events")
 }
