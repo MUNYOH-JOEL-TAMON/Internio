@@ -172,9 +172,7 @@ export function CentralAdminDashboard() {
                 <Card>
                   <CardHeader>
                     <CardTitle>Recent Platform Notifications</CardTitle>
-                    <CardDescription>
-                      Automated onboarding and verification alerts.
-                    </CardDescription>
+                    <CardDescription>Automated onboarding and verification alerts.</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {notificationsQuery.data && notificationsQuery.data.length === 0 ? (
@@ -293,8 +291,7 @@ export function CentralAdminDashboard() {
                         size="sm"
                         className="w-full"
                         loading={
-                          trialMutation.isPending &&
-                          trialMutation.variables?.code === product.code
+                          trialMutation.isPending && trialMutation.variables?.code === product.code
                         }
                         onClick={() => trialMutation.mutate(product)}
                       >

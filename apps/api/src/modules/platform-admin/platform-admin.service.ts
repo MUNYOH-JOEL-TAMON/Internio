@@ -107,8 +107,7 @@ export async function updatePlatformCompanyStatus(
     throw new AppError('Company not found', 404, ERROR_CODES.RESOURCE_NOT_FOUND);
   }
 
-  const nextStatus =
-    input.status === 'SUSPENDED' ? CompanyStatus.SUSPENDED : CompanyStatus.ACTIVE;
+  const nextStatus = input.status === 'SUSPENDED' ? CompanyStatus.SUSPENDED : CompanyStatus.ACTIVE;
 
   const updated = await prisma.$transaction(async (tx) => {
     const company = await tx.company.update({
@@ -241,10 +240,7 @@ export async function updateProductTrialPolicy(
   };
 }
 
-export async function createPlatformPlan(
-  input: CreatePlatformPlanInput,
-  actorUserId: string,
-) {
+export async function createPlatformPlan(input: CreatePlatformPlanInput, actorUserId: string) {
   const product = await prisma.product.findUnique({
     where: { code: input.productCode },
   });
@@ -256,7 +252,11 @@ export async function createPlatformPlan(
     where: { productId_code: { productId: product.id, code: input.code } },
   });
   if (existingCode) {
-    throw new AppError('Plan code already exists for this product', 409, ERROR_CODES.RESOURCE_CONFLICT);
+    throw new AppError(
+      'Plan code already exists for this product',
+      409,
+      ERROR_CODES.RESOURCE_CONFLICT,
+    );
   }
 
   const created = await prisma.$transaction(async (tx) => {

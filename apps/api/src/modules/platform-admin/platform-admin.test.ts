@@ -141,7 +141,9 @@ describe('Central Admin Dashboard & Audit Foundation', () => {
     ).searchParams.get('token')!;
     await request(app).post('/api/v1/auth/verify-email').send({ token: verifyToken });
 
-    const newCompany = await prisma.company.findUniqueOrThrow({ where: { slug: 'new-cohort-ltd' } });
+    const newCompany = await prisma.company.findUniqueOrThrow({
+      where: { slug: 'new-cohort-ltd' },
+    });
     const internSub = await prisma.companySubscription.findFirstOrThrow({
       where: { companyId: newCompany.id, product: { code: 'INTERN_MANAGEMENT' } },
     });

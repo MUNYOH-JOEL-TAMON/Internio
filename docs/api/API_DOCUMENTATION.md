@@ -63,3 +63,16 @@ All responses follow the canonical JSON envelopes:
 | `GET`   | `/api/v1/subscriptions/current`     | Bearer JWT + Tenant + `subscriptions.read`   | Lists the company's module subscriptions, trial dates, features, and usage counters. |
 | `GET`   | `/api/v1/subscriptions/plans`       | Bearer JWT + Tenant + `subscriptions.read`   | Lists active plans and feature limits per product module.                            |
 | `PATCH` | `/api/v1/subscriptions/:moduleCode` | Bearer JWT + Tenant + `subscriptions.manage` | Activates or updates the plan for one module independently.                          |
+
+## Central Admin Endpoints (Platform-Scoped)
+
+| Method  | Path                                           | Auth                        | Description                                                                 |
+| :------ | :--------------------------------------------- | :-------------------------- | :-------------------------------------------------------------------------- |
+| `GET`   | `/api/v1/platform/stats`                       | Bearer JWT + Platform Admin | Returns platform-wide company, user, subscription, and notification counts. |
+| `GET`   | `/api/v1/platform/companies`                   | Bearer JWT + Platform Admin | Paginated list of registered companies and module statuses.                 |
+| `PATCH` | `/api/v1/platform/companies/:id/status`        | Bearer JWT + Platform Admin | Suspends or reactivates a company while preserving historical records.      |
+| `GET`   | `/api/v1/platform/products`                    | Bearer JWT + Platform Admin | Lists products, trial configurations, and plans.                            |
+| `PATCH` | `/api/v1/platform/products/:code/trial-policy` | Bearer JWT + Platform Admin | Updates configurable trial eligibility and duration for a product.          |
+| `POST`  | `/api/v1/platform/plans`                       | Bearer JWT + Platform Admin | Creates a new subscription plan under a product.                            |
+| `GET`   | `/api/v1/platform/audit-logs`                  | Bearer JWT + Platform Admin | Paginated append-only audit log viewer.                                     |
+| `GET`   | `/api/v1/platform/notifications`               | Bearer JWT + Platform Admin | Lists platform-level administrative notifications.                          |
