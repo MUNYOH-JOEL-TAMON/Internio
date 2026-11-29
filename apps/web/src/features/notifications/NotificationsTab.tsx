@@ -42,8 +42,7 @@ export function NotificationsTab({ activeCompanyId }: { activeCompanyId: string 
   });
 
   const markAllMutation = useMutation({
-    mutationFn: async () =>
-      (await apiFetch('/notifications/read-all', { method: 'POST' })).data,
+    mutationFn: async () => (await apiFetch('/notifications/read-all', { method: 'POST' })).data,
     onSuccess: () => {
       setFeedback('All notifications marked as read.');
       void queryClient.invalidateQueries({ queryKey: ['notifications', activeCompanyId] });
@@ -163,9 +162,7 @@ export function NotificationsTab({ activeCompanyId }: { activeCompanyId: string 
               <input
                 type="checkbox"
                 checked={prefs.inAppEnabled}
-                onChange={(e) =>
-                  updatePrefsMutation.mutate({ inAppEnabled: e.target.checked })
-                }
+                onChange={(e) => updatePrefsMutation.mutate({ inAppEnabled: e.target.checked })}
                 className="h-4 w-4 accent-[#183D32]"
               />
               In-App Notifications Enabled
@@ -174,9 +171,7 @@ export function NotificationsTab({ activeCompanyId }: { activeCompanyId: string 
               <input
                 type="checkbox"
                 checked={prefs.emailEnabled}
-                onChange={(e) =>
-                  updatePrefsMutation.mutate({ emailEnabled: e.target.checked })
-                }
+                onChange={(e) => updatePrefsMutation.mutate({ emailEnabled: e.target.checked })}
                 className="h-4 w-4 accent-[#183D32]"
               />
               Email Notifications Enabled

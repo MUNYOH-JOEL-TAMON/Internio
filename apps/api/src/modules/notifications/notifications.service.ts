@@ -32,9 +32,7 @@ export async function getNotificationPreferences(
   return {
     inAppEnabled: pref.inAppEnabled,
     emailEnabled: pref.emailEnabled,
-    mutedCategories: Array.isArray(pref.mutedCategories)
-      ? (pref.mutedCategories as string[])
-      : [],
+    mutedCategories: Array.isArray(pref.mutedCategories) ? (pref.mutedCategories as string[]) : [],
   };
 }
 
@@ -89,7 +87,8 @@ export async function dispatchNotification<K extends keyof EmailTemplateData>(pa
 }): Promise<{ inAppSent: boolean; emailSent: boolean }> {
   const pref = await getNotificationPreferences(params.companyId, params.userId);
   const category = params.category ?? params.type;
-  const isMuted = pref.mutedCategories.includes(category) || pref.mutedCategories.includes(params.type);
+  const isMuted =
+    pref.mutedCategories.includes(category) || pref.mutedCategories.includes(params.type);
 
   if (isMuted) {
     return { inAppSent: false, emailSent: false };
@@ -143,16 +142,14 @@ export async function listUserNotifications(
 
   return {
     unreadCount,
-    items: items.map(
-      (n): NotificationItemDto => ({
-        id: n.id,
-        type: n.type,
-        title: n.title,
-        message: n.message,
-        readAt: n.readAt ? n.readAt.toISOString() : null,
-        createdAt: n.createdAt.toISOString(),
-      }),
-    ),
+    items: items.map((n): NotificationItemDto => ({
+      id: n.id,
+      type: n.type,
+      title: n.title,
+      message: n.message,
+      readAt: n.readAt ? n.readAt.toISOString() : null,
+      createdAt: n.createdAt.toISOString(),
+    })),
   };
 }
 

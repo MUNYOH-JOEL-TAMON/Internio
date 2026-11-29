@@ -6,17 +6,16 @@ import {
   Prisma,
   SubscriptionStatus,
 } from '@prisma/client';
-import {
-  ERROR_CODES,
-  getLocalDateString,
-  type BackgroundJobSummaryDto,
-} from '@internio/shared';
+import { ERROR_CODES, getLocalDateString, type BackgroundJobSummaryDto } from '@internio/shared';
 import { AppError } from '../../common/AppError.js';
 import { prisma } from '../../lib/prisma.js';
 import { retryEmailOutboxItem } from '../../services/email/email.service.js';
 import { dispatchNotification } from '../notifications/notifications.service.js';
 
-export type JobHandler = (payload: Record<string, unknown>, companyId: string | null) => Promise<void>;
+export type JobHandler = (
+  payload: Record<string, unknown>,
+  companyId: string | null,
+) => Promise<void>;
 
 const customHandlers = new Map<string, JobHandler>();
 
@@ -93,9 +92,7 @@ async function handleInternshipExpiryReminders(asOf: Date): Promise<number> {
         status: MembershipStatus.ACTIVE,
         OR: [
           { isOwner: true },
-          ...(internship.supervisorMembershipId
-            ? [{ id: internship.supervisorMembershipId }]
-            : []),
+          ...(internship.supervisorMembershipId ? [{ id: internship.supervisorMembershipId }] : []),
         ],
       },
       include: { user: { select: { id: true, email: true, firstName: true } } },
@@ -177,7 +174,8 @@ async function handleTrialAndSubscriptionReminders(asOf: Date): Promise<number> 
     });
 
     const isTrial = sub.status === SubscriptionStatus.TRIALING;
-    const dueDate = (isTrial ? sub.trialEndsAt : sub.currentPeriodEnd)?.toISOString().slice(0, 10) ?? todayStr;
+    const dueDate =
+      (isTrial ? sub.trialEndsAt : sub.currentPeriodEnd)?.toISOString().slice(0, 10) ?? todayStr;
 
     for (const owner of owners) {
       await dispatchNotification({

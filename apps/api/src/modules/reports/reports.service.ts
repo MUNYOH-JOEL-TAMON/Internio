@@ -1,7 +1,4 @@
-import {
-  InternshipStatus,
-  LeaveRequestStatus,
-} from '@prisma/client';
+import { InternshipStatus, LeaveRequestStatus } from '@prisma/client';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import {
@@ -82,14 +79,11 @@ async function resolveReportContext(
   const timezone = getEffectiveTimezone(companyDefaultTimezone, branchTz);
   const now = new Date();
   const to = filters.to ?? getLocalDateString(now, timezone);
-  const from = filters.from ?? getLocalDateString(new Date(now.getTime() - 30 * 86_400_000), timezone);
+  const from =
+    filters.from ?? getLocalDateString(new Date(now.getTime() - 30 * 86_400_000), timezone);
 
   if (from > to) {
-    throw new AppError(
-      'Start date cannot be after end date',
-      400,
-      ERROR_CODES.VALIDATION_ERROR,
-    );
+    throw new AppError('Start date cannot be after end date', 400, ERROR_CODES.VALIDATION_ERROR);
   }
 
   return {
@@ -408,9 +402,7 @@ export async function getPerformanceReport(
         companyId,
         employee: {
           ...(ctx.branchIdsFilter ? { branchId: { in: ctx.branchIdsFilter } } : {}),
-          ...(ctx.selfOnlyMembershipId
-            ? { companyMembershipId: ctx.selfOnlyMembershipId }
-            : {}),
+          ...(ctx.selfOnlyMembershipId ? { companyMembershipId: ctx.selfOnlyMembershipId } : {}),
         },
       },
       include: {
@@ -619,7 +611,13 @@ async function buildTabularExport(
   const overview = await getOverviewReport(companyId, defaultTimezone, membershipId, rbac, query);
   return {
     title: `Company Workforce Overview (${overview.meta.from} to ${overview.meta.to}, ${overview.meta.timezone})`,
-    columns: ['Branch', 'Active Interns', 'Active Employees', 'Attendance Sessions', 'Late Sessions'],
+    columns: [
+      'Branch',
+      'Active Interns',
+      'Active Employees',
+      'Attendance Sessions',
+      'Late Sessions',
+    ],
     rows: overview.branchComparisons.map((b) => [
       b.branchName,
       b.activeInterns,

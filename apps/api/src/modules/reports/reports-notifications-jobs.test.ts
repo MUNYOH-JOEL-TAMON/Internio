@@ -159,12 +159,18 @@ describe('Phase 5: Reports, PDF/Excel Exports, Notifications & Background Jobs',
     ]);
 
     await Promise.all([
-      prisma.userRole.create({ data: { companyMembershipId: memAdmin.id, roleId: companyAdminRole.id } }),
+      prisma.userRole.create({
+        data: { companyMembershipId: memAdmin.id, roleId: companyAdminRole.id },
+      }),
       prisma.userRole.create({
         data: { companyMembershipId: memBranchAdmin.id, roleId: branchAdminRole.id },
       }),
       prisma.branchMembership.create({
-        data: { companyId: company.id, companyMembershipId: memBranchAdmin.id, branchId: branchA.id },
+        data: {
+          companyId: company.id,
+          companyMembershipId: memBranchAdmin.id,
+          branchId: branchA.id,
+        },
       }),
     ]);
 
@@ -230,7 +236,9 @@ describe('Phase 5: Reports, PDF/Excel Exports, Notifications & Background Jobs',
 
     // Real binary PDF export (%PDF-)
     const pdfRes = await request(app)
-      .get(`/api/v1/reports/export?reportType=OVERVIEW&format=pdf&from=${todayLocal}&to=${todayLocal}`)
+      .get(
+        `/api/v1/reports/export?reportType=OVERVIEW&format=pdf&from=${todayLocal}&to=${todayLocal}`,
+      )
       .set('Authorization', `Bearer ${adminToken}`)
       .buffer(true);
     expect(pdfRes.status).toBe(200);
@@ -240,7 +248,9 @@ describe('Phase 5: Reports, PDF/Excel Exports, Notifications & Background Jobs',
 
     // Real binary Excel .xlsx export (PK ZIP header)
     const xlsxRes = await request(app)
-      .get(`/api/v1/reports/export?reportType=ATTENDANCE&format=xlsx&from=${todayLocal}&to=${todayLocal}`)
+      .get(
+        `/api/v1/reports/export?reportType=ATTENDANCE&format=xlsx&from=${todayLocal}&to=${todayLocal}`,
+      )
       .set('Authorization', `Bearer ${adminToken}`)
       .buffer(true);
     expect(xlsxRes.status).toBe(200);
@@ -370,9 +380,7 @@ describe('Phase 5: Reports, PDF/Excel Exports, Notifications & Background Jobs',
     expect(notifRes.body.data.unreadCount).toBe(2);
 
     // Re-running reminders same day is idempotent (still 2 notifications)
-    await request(app)
-      .post('/api/v1/platform/jobs/run')
-      .set('Authorization', `Bearer ${sysToken}`);
+    await request(app).post('/api/v1/platform/jobs/run').set('Authorization', `Bearer ${sysToken}`);
     const notifResAfter = await request(app)
       .get('/api/v1/notifications')
       .set('Authorization', `Bearer ${ownerToken}`);

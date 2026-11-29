@@ -7,15 +7,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart3, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { EmptyState, PermissionGate } from '../../components/shared';
 import {
   Alert,
