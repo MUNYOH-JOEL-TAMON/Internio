@@ -125,16 +125,32 @@ All responses follow the canonical JSON envelopes:
 
 ## Branch & Physical Location Endpoints (Phase 2)
 
-| Method | Path | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/branches` | Bearer JWT + Tenant + `branches.read` | Lists branches (company-wide or scoped to `assignedBranchIds`). |
-| `POST` | `/api/v1/branches` | Bearer JWT + Tenant + `branches.manage` + `BRANCH_MANAGEMENT` | Creates a branch within plan `max_branches` limits. |
-| `GET` | `/api/v1/branches/:branchId` | Bearer JWT + Tenant + `branches.read` | Retrieves one branch (enforces `BRANCH_SCOPE_VIOLATION` if unassigned). |
-| `PATCH` | `/api/v1/branches/:branchId` | Bearer JWT + Tenant + `branches.manage` | Updates branch settings, timezone, or status (`ACTIVE`/`DEACTIVATED`). |
-| `GET` | `/api/v1/branches/:branchId/dashboard` | Bearer JWT + Tenant + `branches.read` | Returns branch overview, locations, and branch-local date/time. |
-| `GET` | `/api/v1/branches/:branchId/locations` | Bearer JWT + Tenant + `branches.read` | Lists physical geofence locations for the branch. |
-| `POST` | `/api/v1/branches/:branchId/locations` | Bearer JWT + Tenant + `branches.manage` | Creates a physical geofence location under the branch. |
-| `PATCH` | `/api/v1/branches/:branchId/locations/:locationId` | Bearer JWT + Tenant + `branches.manage` | Updates location coordinates, radius, or active status. |
+| Method  | Path                                               | Auth                                                          | Description                                                             |
+| :------ | :------------------------------------------------- | :------------------------------------------------------------ | :---------------------------------------------------------------------- |
+| `GET`   | `/api/v1/branches`                                 | Bearer JWT + Tenant + `branches.read`                         | Lists branches (company-wide or scoped to `assignedBranchIds`).         |
+| `POST`  | `/api/v1/branches`                                 | Bearer JWT + Tenant + `branches.manage` + `BRANCH_MANAGEMENT` | Creates a branch within plan `max_branches` limits.                     |
+| `GET`   | `/api/v1/branches/:branchId`                       | Bearer JWT + Tenant + `branches.read`                         | Retrieves one branch (enforces `BRANCH_SCOPE_VIOLATION` if unassigned). |
+| `PATCH` | `/api/v1/branches/:branchId`                       | Bearer JWT + Tenant + `branches.manage`                       | Updates branch settings, timezone, or status (`ACTIVE`/`DEACTIVATED`).  |
+| `GET`   | `/api/v1/branches/:branchId/dashboard`             | Bearer JWT + Tenant + `branches.read`                         | Returns branch overview, locations, and branch-local date/time.         |
+| `GET`   | `/api/v1/branches/:branchId/locations`             | Bearer JWT + Tenant + `branches.read`                         | Lists physical geofence locations for the branch.                       |
+| `POST`  | `/api/v1/branches/:branchId/locations`             | Bearer JWT + Tenant + `branches.manage`                       | Creates a physical geofence location under the branch.                  |
+| `PATCH` | `/api/v1/branches/:branchId/locations/:locationId` | Bearer JWT + Tenant + `branches.manage`                       | Updates location coordinates, radius, or active status.                 |
+
+## Intern Management Endpoints (Phase 3)
+
+| Method | Path                                                    | Auth                                                           | Description                                                                                  |
+| :----- | :------------------------------------------------------ | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/interns`                                       | Bearer JWT + Tenant + `interns.read`                           | Lists interns scoped by company, assigned branches, supervisor, or own record.               |
+| `POST` | `/api/v1/interns`                                       | Bearer JWT + Tenant + `interns.create` + `INTERN_MANAGEMENT`   | Registers an intern with globally unique Intern ID, internship record, and invitation email. |
+| `POST` | `/api/v1/interns/internships/:internshipId/extend`      | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Extends expected end date (`EXTENDED`).                                                      |
+| `POST` | `/api/v1/interns/internships/:internshipId/complete`    | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Marks internship `COMPLETED` and preserves historical records.                               |
+| `POST` | `/api/v1/interns/internships/:internshipId/terminate`   | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Marks internship `TERMINATED` with audit reason.                                             |
+| `GET`  | `/api/v1/interns/internships/:internshipId/activities`  | Bearer JWT + Tenant + `interns.read`                           | Lists daily activity reports and review history.                                             |
+| `POST` | `/api/v1/interns/internships/:internshipId/activities`  | Bearer JWT + Tenant + `INTERN_MANAGEMENT`                      | Creates a draft or submitted daily activity report (own intern only).                        |
+| `POST` | `/api/v1/interns/activities/:activityId/submit`         | Bearer JWT + Tenant + `INTERN_MANAGEMENT`                      | Submits or resubmits a daily activity report.                                                |
+| `POST` | `/api/v1/interns/activities/:activityId/review`         | Bearer JWT + Tenant + `interns.update` + `INTERN_MANAGEMENT`   | Records supervisor review (`APPROVED` / `REJECTED` / `REVISION_REQUESTED`).                  |
+| `GET`  | `/api/v1/interns/internships/:internshipId/evaluations` | Bearer JWT + Tenant + `interns.read`                           | Lists internship evaluations.                                                                |
+| `POST` | `/api/v1/interns/internships/:internshipId/evaluations` | Bearer JWT + Tenant + `interns.evaluate` + `INTERN_MANAGEMENT` | Records configurable criteria-based intern evaluation.                                       |
 
 ## Intern Management Endpoints (Phase 3)
 

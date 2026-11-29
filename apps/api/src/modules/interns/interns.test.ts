@@ -1,4 +1,9 @@
-import { CompanyStatus, MembershipStatus, SubscriptionStatus, UserAccountStatus } from '@prisma/client';
+import {
+  CompanyStatus,
+  MembershipStatus,
+  SubscriptionStatus,
+  UserAccountStatus,
+} from '@prisma/client';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
@@ -87,7 +92,9 @@ describe('Intern Management Lifecycle, Activities & Evaluations', () => {
       },
     });
 
-    const internProd = await prisma.product.findUniqueOrThrow({ where: { code: 'INTERN_MANAGEMENT' } });
+    const internProd = await prisma.product.findUniqueOrThrow({
+      where: { code: 'INTERN_MANAGEMENT' },
+    });
     const internPlan = await prisma.subscriptionPlan.findFirstOrThrow({
       where: { productId: internProd.id, code: 'INTERN_STARTER' },
     });
@@ -102,7 +109,12 @@ describe('Intern Management Lifecycle, Activities & Evaluations', () => {
 
     const [memAdmin, memSup] = await Promise.all([
       prisma.companyMembership.create({
-        data: { userId: adminUser.id, companyId: company.id, status: MembershipStatus.ACTIVE, isOwner: true },
+        data: {
+          userId: adminUser.id,
+          companyId: company.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: true,
+        },
       }),
       prisma.companyMembership.create({
         data: { userId: supervisorUser.id, companyId: company.id, status: MembershipStatus.ACTIVE },

@@ -81,11 +81,8 @@ export function InternsTab({
     queryKey: ['interns', 'activities', activeCompanyId, activeInternshipId],
     enabled: Boolean(activeCompanyId && activeInternshipId),
     queryFn: async () =>
-      (
-        await apiFetch<DailyActivityDto[]>(
-          `/interns/internships/${activeInternshipId}/activities`,
-        )
-      ).data,
+      (await apiFetch<DailyActivityDto[]>(`/interns/internships/${activeInternshipId}/activities`))
+        .data,
   });
 
   const evaluationsQuery = useQuery({
@@ -131,18 +128,15 @@ export function InternsTab({
   const createActivityMutation = useMutation({
     mutationFn: async (submitImmediately: boolean) =>
       (
-        await apiFetch<DailyActivityDto>(
-          `/interns/internships/${activeInternshipId}/activities`,
-          {
-            method: 'POST',
-            body: JSON.stringify({
-              activityDate,
-              activitiesPerformed,
-              skillsAcquired: skillsAcquired || undefined,
-              submitImmediately,
-            }),
-          },
-        )
+        await apiFetch<DailyActivityDto>(`/interns/internships/${activeInternshipId}/activities`, {
+          method: 'POST',
+          body: JSON.stringify({
+            activityDate,
+            activitiesPerformed,
+            skillsAcquired: skillsAcquired || undefined,
+            submitImmediately,
+          }),
+        })
       ).data,
     onSuccess: () => {
       setActivityModalOpen(false);
@@ -192,7 +186,9 @@ export function InternsTab({
             method: 'POST',
             body: JSON.stringify({
               title: evalTitle,
-              criteriaScores: [{ criterion: 'Overall Performance', maxScore: 100, score: evalScore }],
+              criteriaScores: [
+                { criterion: 'Overall Performance', maxScore: 100, score: evalScore },
+              ],
               summaryFeedback: evalFeedback,
               isFinal: false,
             }),
@@ -224,10 +220,12 @@ export function InternsTab({
         reviewActivityMutation.isError ||
         createEvalMutation.isError) && (
         <Alert variant="error">
-          {((registerMutation.error ||
-            createActivityMutation.error ||
-            reviewActivityMutation.error ||
-            createEvalMutation.error) as ApiClientError)?.message ?? 'Operation failed.'}
+          {(
+            (registerMutation.error ||
+              createActivityMutation.error ||
+              reviewActivityMutation.error ||
+              createEvalMutation.error) as ApiClientError
+          )?.message ?? 'Operation failed.'}
         </Alert>
       )}
 
@@ -239,10 +237,7 @@ export function InternsTab({
               Onboard interns, track internship lifecycles, daily activities, and evaluations.
             </CardDescription>
           </div>
-          <PermissionGate
-            permissions={permissions}
-            requireAll={[PERMISSION_CODES.INTERNS_CREATE]}
-          >
+          <PermissionGate permissions={permissions} requireAll={[PERMISSION_CODES.INTERNS_CREATE]}>
             <Button variant="primary" size="sm" onClick={() => setRegisterOpen(true)}>
               <Plus className="mr-1 inline h-4 w-4" aria-hidden="true" />
               Register Intern

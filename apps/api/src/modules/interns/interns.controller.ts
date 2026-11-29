@@ -20,11 +20,7 @@ export async function registerIntern(req: Request, res: Response): Promise<void>
   if (!req.tenant || !req.auth) {
     throw new AppError('Tenant context missing', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
   }
-  const data = await internsService.registerIntern(
-    req.tenant.companyId,
-    req.body,
-    req.auth.userId,
-  );
+  const data = await internsService.registerIntern(req.tenant.companyId, req.body, req.auth.userId);
   sendSuccess(res, data, 'Intern registered and invitation queued', 201);
 }
 

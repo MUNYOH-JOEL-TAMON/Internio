@@ -47,11 +47,16 @@ async function generateGloballyUniqueInternCode(tx: Prisma.TransactionClient): P
   return `INT-${year}-${Date.now().toString(36).toUpperCase()}`;
 }
 
-async function syncActiveInternUsage(tx: Prisma.TransactionClient, companyId: string): Promise<void> {
+async function syncActiveInternUsage(
+  tx: Prisma.TransactionClient,
+  companyId: string,
+): Promise<void> {
   const activeCount = await tx.internship.count({
     where: {
       companyId,
-      status: { in: [InternshipStatus.UPCOMING, InternshipStatus.ACTIVE, InternshipStatus.EXTENDED] },
+      status: {
+        in: [InternshipStatus.UPCOMING, InternshipStatus.ACTIVE, InternshipStatus.EXTENDED],
+      },
     },
   });
 
@@ -180,7 +185,9 @@ export async function listInterns(
             status: active.status,
             startDate: active.startDate.toISOString().slice(0, 10),
             expectedEndDate: active.expectedEndDate.toISOString().slice(0, 10),
-            actualEndDate: active.actualEndDate ? active.actualEndDate.toISOString().slice(0, 10) : null,
+            actualEndDate: active.actualEndDate
+              ? active.actualEndDate.toISOString().slice(0, 10)
+              : null,
             supervisorMembershipId: active.supervisorMembershipId,
           }
         : null,
@@ -198,7 +205,11 @@ export async function registerIntern(
       where: { id: input.branchId, companyId },
     });
     if (!branch) {
-      throw new AppError('Branch does not belong to this company', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
+      throw new AppError(
+        'Branch does not belong to this company',
+        403,
+        ERROR_CODES.TENANT_SCOPE_VIOLATION,
+      );
     }
   }
 
@@ -207,7 +218,11 @@ export async function registerIntern(
       where: { id: input.supervisorMembershipId, companyId, status: MembershipStatus.ACTIVE },
     });
     if (!sup) {
-      throw new AppError('Supervisor does not belong to this company', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
+      throw new AppError(
+        'Supervisor does not belong to this company',
+        403,
+        ERROR_CODES.TENANT_SCOPE_VIOLATION,
+      );
     }
   }
 
@@ -257,8 +272,8 @@ export async function registerIntern(
 
   const userAlreadyActivated = Boolean(
     existingUser &&
-      existingUser.accountStatus === UserAccountStatus.ACTIVE &&
-      existingUser.emailVerifiedAt,
+    existingUser.accountStatus === UserAccountStatus.ACTIVE &&
+    existingUser.emailVerifiedAt,
   );
 
   const created = await prisma.$transaction(async (tx) => {
@@ -349,7 +364,9 @@ export async function registerIntern(
         supervisorMembershipId: input.supervisorMembershipId ?? null,
         internshipType: input.internshipType,
         title: input.title,
-        objectives: input.objectives ? (input.objectives as Prisma.InputJsonValue) : Prisma.JsonNull,
+        objectives: input.objectives
+          ? (input.objectives as Prisma.InputJsonValue)
+          : Prisma.JsonNull,
         status: initialStatus,
         startDate: start,
         expectedEndDate: end,
@@ -756,7 +773,11 @@ export async function reviewDailyActivity(
     (activity.branchId !== null && rbac.assignedBranchIds.includes(activity.branchId));
 
   if (!isSupervisor && !isBranchAllowed) {
-    throw new AppError('Not authorized to review this activity', 403, ERROR_CODES.PERMISSION_DENIED);
+    throw new AppError(
+      'Not authorized to review this activity',
+      403,
+      ERROR_CODES.PERMISSION_DENIED,
+    );
   }
 
   if (

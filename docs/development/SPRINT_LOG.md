@@ -15,3 +15,7 @@
 
 - **Milestones 2.1 & 2.2 — Company Workspace, Branding, Notifications & User/Role Management:** Enhanced `/api/v1/companies/current` with branding & audit logging, added `/api/v1/companies/current/notifications`, implemented `/api/v1/memberships` (`GET`, `POST /invite`, `PATCH /:id/status`) preserving global user identity across companies, built `CompanyMembersTab` and `CompanyRolesTab` UIs, and added real PostgreSQL integration tests in `memberships.test.ts`.
 - **Milestones 2.3, 2.4 & 2.5 — Branch Management, Physical Locations, Timezones & Branch Dashboards:** Added `branch_locations` with composite `(branch_id, company_id)` FK; implemented IANA timezone utilities (`time.ts`) tested across `Africa/Douala` and `America/New_York`; built `/api/v1/branches/*` with `BRANCH_MANAGEMENT` entitlement & `max_branches` checks plus `BRANCH_SCOPE_VIOLATION` enforcement for Branch/Regional Admins; built `BranchesTab` UI; and verified with PostgreSQL integration tests.
+
+## Sprint 3 (Phase 3 — Intern Management)
+
+- **Milestones 3.1 to 3.5 — Complete Intern Lifecycle:** Added `interns`, `internships`, `intern_daily_activities`, `intern_activity_reviews`, and `intern_evaluations` models; implemented `/api/v1/interns/*` with `INTERN_MANAGEMENT` entitlement & `max_active_interns` limits, globally unique `INT-YYYY-XXXXXX` login IDs, draft/submit/review/resubmit activity workflow, configurable criteria-based evaluations, `InternsTab` UI, and end-to-end PostgreSQL integration tests in `interns.test.ts`.
