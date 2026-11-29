@@ -24,6 +24,7 @@ import { AppError } from '../../common/AppError.js';
 import { env } from '../../config/env.js';
 import { prisma } from '../../lib/prisma.js';
 import { queueAndDeliverEmail } from '../../services/email/email.service.js';
+import { recordAuditLog } from '../audit/audit.service.js';
 import { activateInitialTrialsForCompany } from '../subscriptions/subscriptions.service.js';
 import {
   generateOpaqueToken,
@@ -282,6 +283,18 @@ export async function verifyCompanyEmail(rawToken: string): Promise<VerifyEmailR
       updatedCompany.id,
       tokenRecord.userId,
       tokenRecord.user.email,
+    );
+
+    await recordAuditLog(
+      {
+        actorUserId: tokenRecord.userId,
+        companyId: updatedCompany.id,
+        action: 'company.verified',
+        resourceType: 'company',
+        resourceId: updatedCompany.id,
+        afterState: { status: updatedCompany.status },
+      },
+      tx,
     );
 
     const trialDays = await getConfiguredTrialDays(tx);

@@ -34,6 +34,7 @@ import {
   Tabs,
 } from '../../components/ui';
 import { ApiClientError, apiFetch } from '../../lib/apiClient';
+import { CentralAdminDashboard } from '../central-admin/CentralAdminDashboard';
 import { SubscriptionsTab } from '../subscriptions/SubscriptionsTab';
 
 const TIMEZONE_OPTIONS = [
@@ -235,22 +236,13 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
         </div>
       }
     >
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         {platformMode ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Central Admin Platform Shell</CardTitle>
-              <CardDescription>
-                Authenticated platform session active for {user.email}.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Alert variant="info" title="Central Admin Dashboard (Milestone 1.8)">
-                Platform-wide company, plan, trial, and audit log tools will be wired here in
-                Milestone 1.8.
-              </Alert>
-            </CardContent>
-          </Card>
+          user.isPlatformAdmin ? (
+            <CentralAdminDashboard />
+          ) : (
+            <Alert variant="error">Platform administrator privileges are required.</Alert>
+          )
         ) : (
           <Tabs
             items={[
