@@ -62,9 +62,7 @@ export async function updateCurrentCompany(
   const updated = await updateCompanyById(companyId, {
     ...(input.name !== undefined ? { name: input.name } : {}),
     ...(input.defaultTimezone !== undefined ? { defaultTimezone: input.defaultTimezone } : {}),
-    ...(mergedBranding !== undefined
-      ? { branding: mergedBranding as Prisma.InputJsonValue }
-      : {}),
+    ...(mergedBranding !== undefined ? { branding: mergedBranding as Prisma.InputJsonValue } : {}),
   });
 
   await recordAuditLog({

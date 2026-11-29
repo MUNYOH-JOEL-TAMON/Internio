@@ -84,10 +84,20 @@ describe('Company Memberships & Invitations', () => {
 
     const [memA, memB] = await Promise.all([
       prisma.companyMembership.create({
-        data: { userId: adminA.id, companyId: companyA.id, status: MembershipStatus.ACTIVE, isOwner: true },
+        data: {
+          userId: adminA.id,
+          companyId: companyA.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: true,
+        },
       }),
       prisma.companyMembership.create({
-        data: { userId: adminB.id, companyId: companyB.id, status: MembershipStatus.ACTIVE, isOwner: true },
+        data: {
+          userId: adminB.id,
+          companyId: companyB.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: true,
+        },
       }),
     ]);
 

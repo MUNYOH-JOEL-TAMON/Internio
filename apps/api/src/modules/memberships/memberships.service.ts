@@ -1,8 +1,4 @@
-import {
-  MembershipStatus,
-  UserAccountStatus,
-  VerificationTokenType,
-} from '@prisma/client';
+import { MembershipStatus, UserAccountStatus, VerificationTokenType } from '@prisma/client';
 import {
   buildPaginationMeta,
   ERROR_CODES,
@@ -158,8 +154,8 @@ export async function inviteCompanyUser(
   const effectiveFrom = new Date();
   const userAlreadyActivated = Boolean(
     existingUser &&
-      existingUser.accountStatus === UserAccountStatus.ACTIVE &&
-      existingUser.emailVerifiedAt,
+    existingUser.accountStatus === UserAccountStatus.ACTIVE &&
+    existingUser.emailVerifiedAt,
   );
 
   const createdMembership = await prisma.$transaction(async (tx) => {
