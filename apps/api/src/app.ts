@@ -39,6 +39,8 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/companies`, companiesRouter);
   app.use(`${env.API_PREFIX}/branches`, branchesRouter);
   app.use(`${env.API_PREFIX}/interns`, internsRouter);
+  app.use(`${env.API_PREFIX}/employees`, employeesRouter);
+  app.use(`${env.API_PREFIX}/attendance`, attendanceRouter);
   app.use(`${env.API_PREFIX}/roles`, rolesRouter);
   app.use(`${env.API_PREFIX}/memberships`, membershipsRouter);
   app.use(`${env.API_PREFIX}/memberships`, membershipsRbacRouter);
