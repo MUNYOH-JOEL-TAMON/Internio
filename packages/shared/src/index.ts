@@ -10,3 +10,4 @@ export * from './platform.schemas.js';
 export * from './memberships.schemas.js';
 export * from './branch.schemas.js';
 export * from './time.js';
+export * from './interns.schemas.js';

@@ -66,6 +66,29 @@ enum SubscriptionEventType {
   SUSPENDED
 }
 
+enum InternshipStatus {
+  UPCOMING
+  ACTIVE
+  EXTENDED
+  COMPLETED
+  TERMINATED
+}
+
+enum DailyActivityStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RESUBMITTED
+}
+
+enum ActivityReviewDecision {
+  APPROVED
+  REJECTED
+  REVISION_REQUESTED
+}
+
 enum MembershipStatus {
   INVITED
   ACTIVE
@@ -148,6 +171,7 @@ model Branch {
   company           Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
   branchMemberships BranchMembership[]
   locations         BranchLocation[]
+  interns           Intern[]
 
   @@unique([companyId, code])
   @@unique([id, companyId])
@@ -528,4 +552,115 @@ model AuditLog {
   @@index([actorUserId, createdAt])
   @@index([action, createdAt])
   @@map("audit_logs")
+}
+
+model Intern {
+  id                     String   @id @default(uuid()) @db.Uuid
+  companyId              String   @map("company_id") @db.Uuid
+  companyMembershipId    String   @map("company_membership_id") @db.Uuid
+  branchId               String?  @map("branch_id") @db.Uuid
+  internCode             String   @unique @map("intern_code")
+  department             String?
+  educationalInstitution String?  @map("educational_institution")
+  programme              String?
+  phone                  String?
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch      Branch?               @relation(fields: [branchId, companyId], references: [id, companyId], onDelete: Restrict)
+  internships Internship[]
+  activities  InternDailyActivity[]
+
+  @@unique([companyId, companyMembershipId])
+  @@index([companyId, branchId])
+  @@map("interns")
+}
+
+model Internship {
+  id                     String           @id @default(uuid()) @db.Uuid
+  companyId              String           @map("company_id") @db.Uuid
+  internId               String           @map("intern_id") @db.Uuid
+  branchId               String?          @map("branch_id") @db.Uuid
+  supervisorMembershipId String?          @map("supervisor_membership_id") @db.Uuid
+  internshipType         String           @default("ACADEMIC") @map("internship_type")
+  title                  String
+  objectives             Json?
+  status                 InternshipStatus @default(ACTIVE)
+  startDate              DateTime         @map("start_date") @db.Date
+  expectedEndDate        DateTime         @map("expected_end_date") @db.Date
+  actualEndDate          DateTime?        @map("actual_end_date") @db.Date
+  terminationReason      String?          @map("termination_reason")
+  completionNotes        String?          @map("completion_notes")
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  intern      Intern                @relation(fields: [internId], references: [id], onDelete: Cascade)
+  activities  InternDailyActivity[]
+  evaluations InternEvaluation[]
+
+  @@index([companyId, status])
+  @@index([internId])
+  @@index([supervisorMembershipId])
+  @@map("internships")
+}
+
+model InternDailyActivity {
+  id                  String              @id @default(uuid()) @db.Uuid
+  companyId           String              @map("company_id") @db.Uuid
+  internshipId        String              @map("internship_id") @db.Uuid
+  internId            String              @map("intern_id") @db.Uuid
+  branchId            String?             @map("branch_id") @db.Uuid
+  activityDate        DateTime            @map("activity_date") @db.Date
+  activitiesPerformed String              @map("activities_performed")
+  skillsAcquired      String?             @map("skills_acquired")
+  challenges          String?
+  solutions           String?
+  remarks             String?
+  status              DailyActivityStatus @default(DRAFT)
+  submittedAt         DateTime?           @map("submitted_at") @db.Timestamptz(6)
+  reviewedAt          DateTime?           @map("reviewed_at") @db.Timestamptz(6)
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  internship Internship             @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  intern     Intern                 @relation(fields: [internId], references: [id], onDelete: Cascade)
+  reviews    InternActivityReview[]
+
+  @@index([companyId, internshipId, activityDate])
+  @@map("intern_daily_activities")
+}
+
+model InternActivityReview {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  companyId            String                 @map("company_id") @db.Uuid
+  activityId           String                 @map("activity_id") @db.Uuid
+  reviewerMembershipId String                 @map("reviewer_membership_id") @db.Uuid
+  decision             ActivityReviewDecision
+  feedback             String
+  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  activity InternDailyActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([activityId, createdAt])
+  @@map("intern_activity_reviews")
+}
+
+model InternEvaluation {
+  id                    String    @id @default(uuid()) @db.Uuid
+  companyId             String    @map("company_id") @db.Uuid
+  internshipId          String    @map("internship_id") @db.Uuid
+  evaluatorMembershipId String    @map("evaluator_membership_id") @db.Uuid
+  title                 String
+  criteriaScores        Json      @map("criteria_scores")
+  overallScore          Float?    @map("overall_score")
+  summaryFeedback       String    @map("summary_feedback")
+  isFinal               Boolean   @default(false) @map("is_final")
+  publishedAt           DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, internshipId])
+  @@map("intern_evaluations")
 }
