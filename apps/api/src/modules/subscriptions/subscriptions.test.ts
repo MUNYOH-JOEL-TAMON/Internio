@@ -1,4 +1,9 @@
-import { CompanyStatus, MembershipStatus, SubscriptionStatus, UserAccountStatus } from '@prisma/client';
+import {
+  CompanyStatus,
+  MembershipStatus,
+  SubscriptionStatus,
+  UserAccountStatus,
+} from '@prisma/client';
 import express from 'express';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';

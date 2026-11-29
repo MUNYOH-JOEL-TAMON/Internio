@@ -47,3 +47,11 @@ All responses follow the canonical JSON envelopes:
 | `POST`  | `/api/v1/roles`                 | Bearer JWT + Tenant + `roles.manage` | Creates a custom company role from company-safe permissions.                            |
 | `PATCH` | `/api/v1/roles/:id/permissions` | Bearer JWT + Tenant + `roles.manage` | Updates permissions for a custom role owned by the active company.                      |
 | `POST`  | `/api/v1/memberships/:id/roles` | Bearer JWT + Tenant + `roles.assign` | Assigns roles and optional branch scope to a company membership.                        |
+
+## Subscription & Entitlement Endpoints
+
+| Method  | Path                                | Auth                                         | Description                                                                          |
+| :------ | :---------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------------------- |
+| `GET`   | `/api/v1/subscriptions/current`     | Bearer JWT + Tenant + `subscriptions.read`   | Lists the company's module subscriptions, trial dates, features, and usage counters. |
+| `GET`   | `/api/v1/subscriptions/plans`       | Bearer JWT + Tenant + `subscriptions.read`   | Lists active plans and feature limits per product module.                            |
+| `PATCH` | `/api/v1/subscriptions/:moduleCode` | Bearer JWT + Tenant + `subscriptions.manage` | Activates or updates the plan for one module independently.                          |

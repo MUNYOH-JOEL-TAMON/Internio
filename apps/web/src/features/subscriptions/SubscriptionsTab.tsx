@@ -81,7 +81,9 @@ export function SubscriptionsTab({
     },
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['subscriptions', 'current', activeCompanyId] });
-      setStatusMessage(`${updated.productName} updated to ${updated.planName} (${updated.status}).`);
+      setStatusMessage(
+        `${updated.productName} updated to ${updated.planName} (${updated.status}).`,
+      );
     },
   });
 
@@ -148,7 +150,11 @@ export function SubscriptionsTab({
                     <div key={f.featureKey} className="flex justify-between">
                       <span className="text-muted">{f.featureKey}</span>
                       <span className="font-medium">
-                        {f.limitValue !== null ? `Limit: ${f.limitValue}` : f.isEnabled ? 'Enabled' : 'Disabled'}
+                        {f.limitValue !== null
+                          ? `Limit: ${f.limitValue}`
+                          : f.isEnabled
+                            ? 'Enabled'
+                            : 'Disabled'}
                       </span>
                     </div>
                   ))}

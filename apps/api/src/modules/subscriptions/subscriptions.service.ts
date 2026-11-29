@@ -291,9 +291,7 @@ export async function selectOrUpgradeModulePlan(
       data: {
         companySubscriptionId: sub.id,
         companyId,
-        eventType: existing
-          ? SubscriptionEventType.PLAN_CHANGED
-          : SubscriptionEventType.ACTIVATED,
+        eventType: existing ? SubscriptionEventType.PLAN_CHANGED : SubscriptionEventType.ACTIVATED,
         actorUserId,
         metadata: {
           productCode: product.code,

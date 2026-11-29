@@ -8,12 +8,7 @@ export const changeModulePlanSchema = z.object({
 export type ChangeModulePlanInput = z.infer<typeof changeModulePlanSchema>;
 
 export type SubscriptionStatusDto =
-  | 'TRIALING'
-  | 'ACTIVE'
-  | 'PAST_DUE'
-  | 'EXPIRED'
-  | 'CANCELLED'
-  | 'SUSPENDED';
+  'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'EXPIRED' | 'CANCELLED' | 'SUSPENDED';
 
 export interface PlanFeatureDto {
   featureKey: string;
