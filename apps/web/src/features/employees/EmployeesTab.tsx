@@ -174,6 +174,9 @@ export function EmployeesTab({
   });
 
   const employees = employeesQuery.data ?? [];
+  const employeeNameById = new Map(
+    employees.map((emp) => [emp.id, `${emp.firstName} ${emp.lastName}`]),
+  );
   const leaveRequests = leaveRequestsQuery.data ?? [];
   const leaveTypes = leaveTypesQuery.data ?? [];
 
@@ -321,7 +324,7 @@ export function EmployeesTab({
                     {leaveRequests.map((req) => (
                       <TableRow key={req.id}>
                         <TableCell className="font-medium text-[#292F2C]">
-                          {req.employeeName}
+                          {employeeNameById.get(req.employeeId) ?? req.employeeId}
                         </TableCell>
                         <TableCell>{req.leaveTypeName}</TableCell>
                         <TableCell className="text-xs text-[#747B75]">

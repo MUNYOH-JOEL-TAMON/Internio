@@ -1,6 +1,7 @@
 import {
   PERMISSION_CODES,
   type AttendanceSessionDto,
+  type BranchDashboardDto,
   type BranchSummaryDto,
 } from '@internio/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -69,18 +70,25 @@ export function AttendanceTab({
 
   const canReadBranches = permissions.includes(PERMISSION_CODES.BRANCHES_READ);
   const branchesQuery = useQuery({
-    queryKey: ['branches', activeCompanyId],
-    queryFn: async () => (await apiFetch<BranchSummaryDto[]>('/branches')).data,
+    queryKey: ['branches', 'with-locations', activeCompanyId],
+    queryFn: async () => {
+      const branches = (await apiFetch<BranchSummaryDto[]>('/branches')).data;
+      return Promise.all(
+        branches.map(async (b) => (await apiFetch<BranchDashboardDto>(`/branches/${b.id}`)).data),
+      );
+    },
     enabled: Boolean(activeCompanyId && canReadBranches),
   });
 
   const locationOptions = [
     { value: '', label: 'Auto / No fixed location' },
-    ...(branchesQuery.data ?? []).flatMap((b) =>
-      (b.locations ?? []).map((loc) => ({
-        value: loc.id,
-        label: `${b.name} — ${loc.name} (${loc.radiusMeters}m)`,
-      })),
+    ...(branchesQuery.data ?? []).flatMap((dash) =>
+      dash.locations
+        .filter((loc) => loc.isActive)
+        .map((loc) => ({
+          value: loc.id,
+          label: `${dash.branch.name} — ${loc.name} (${loc.geofenceRadiusMeters}m)`,
+        })),
     ),
   ];
 
