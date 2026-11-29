@@ -16,6 +16,30 @@ export async function updateCurrentCompany(req: Request, res: Response): Promise
   if (!req.tenant) {
     throw new AppError('Tenant context missing', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
   }
-  const data = await companiesService.updateCurrentCompany(req.tenant.companyId, req.body);
+  const data = await companiesService.updateCurrentCompany(
+    req.tenant.companyId,
+    req.body,
+    req.auth?.userId,
+  );
   sendSuccess(res, data, 'Company profile updated');
+}
+
+export async function listCompanyNotifications(req: Request, res: Response): Promise<void> {
+  if (!req.tenant || !req.auth) {
+    throw new AppError('Tenant context missing', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
+  }
+  const data = await companiesService.getCompanyNotifications(
+    req.tenant.companyId,
+    req.auth.userId,
+  );
+  sendSuccess(res, data, 'Company notifications retrieved');
+}
+
+export async function readCompanyNotification(req: Request, res: Response): Promise<void> {
+  if (!req.tenant || !req.auth) {
+    throw new AppError('Tenant context missing', 403, ERROR_CODES.TENANT_SCOPE_VIOLATION);
+  }
+  const id = String(req.params.id ?? '');
+  await companiesService.markNotificationAsRead(req.tenant.companyId, req.auth.userId, id);
+  sendSuccess(res, null, 'Notification marked as read');
 }

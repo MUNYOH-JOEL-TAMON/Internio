@@ -22,3 +22,13 @@ companiesRouter.patch(
   validateRequest({ body: updateCurrentCompanySchema }),
   asyncHandler(companiesController.updateCurrentCompany),
 );
+companiesRouter.get(
+  '/current/notifications',
+  authorizePermission(PERMISSION_CODES.COMPANY_PROFILE_READ),
+  asyncHandler(companiesController.listCompanyNotifications),
+);
+companiesRouter.patch(
+  '/current/notifications/:id/read',
+  authorizePermission(PERMISSION_CODES.COMPANY_PROFILE_READ),
+  asyncHandler(companiesController.readCompanyNotification),
+);
