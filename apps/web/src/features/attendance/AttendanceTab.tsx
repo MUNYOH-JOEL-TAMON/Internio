@@ -63,14 +63,14 @@ export function AttendanceTab({
 
   const sessionsQuery = useQuery({
     queryKey: ['attendance', activeCompanyId],
-    queryFn: () => apiFetch<AttendanceSessionDto[]>('/attendance'),
+    queryFn: async () => (await apiFetch<AttendanceSessionDto[]>('/attendance')).data,
     enabled: Boolean(activeCompanyId),
   });
 
   const canReadBranches = permissions.includes(PERMISSION_CODES.BRANCHES_READ);
   const branchesQuery = useQuery({
     queryKey: ['branches', activeCompanyId],
-    queryFn: () => apiFetch<BranchSummaryDto[]>('/branches'),
+    queryFn: async () => (await apiFetch<BranchSummaryDto[]>('/branches')).data,
     enabled: Boolean(activeCompanyId && canReadBranches),
   });
 
@@ -116,14 +116,16 @@ export function AttendanceTab({
         }
       }
 
-      return apiFetch<AttendanceSessionDto>('/attendance/check-in', {
-        method: 'POST',
-        body: JSON.stringify({
-          personType,
-          ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
-          ...coords,
-        }),
-      });
+      return (
+        await apiFetch<AttendanceSessionDto>('/attendance/check-in', {
+          method: 'POST',
+          body: JSON.stringify({
+            personType,
+            ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
+            ...coords,
+          }),
+        })
+      ).data;
     },
     onSuccess: (session) => {
       setFeedback(
@@ -143,10 +145,12 @@ export function AttendanceTab({
   const checkOutMutation = useMutation({
     mutationFn: async () => {
       setGeoError(null);
-      return apiFetch<AttendanceSessionDto>('/attendance/check-out', {
-        method: 'POST',
-        body: JSON.stringify(selectedLocationId ? { locationId: selectedLocationId } : {}),
-      });
+      return (
+        await apiFetch<AttendanceSessionDto>('/attendance/check-out', {
+          method: 'POST',
+          body: JSON.stringify(selectedLocationId ? { locationId: selectedLocationId } : {}),
+        })
+      ).data;
     },
     onSuccess: (session) => {
       setFeedback(`Checked out for ${session.localDate}.`);
@@ -158,14 +162,16 @@ export function AttendanceTab({
   });
 
   const correctMutation = useMutation({
-    mutationFn: () =>
-      apiFetch<AttendanceSessionDto>(`/attendance/${correctSession?.id}/correction`, {
-        method: 'POST',
-        body: JSON.stringify({
-          newStatus: correctStatus,
-          reason: correctReason,
-        }),
-      }),
+    mutationFn: async () =>
+      (
+        await apiFetch<AttendanceSessionDto>(`/attendance/${correctSession?.id}/correction`, {
+          method: 'POST',
+          body: JSON.stringify({
+            newStatus: correctStatus,
+            reason: correctReason,
+          }),
+        })
+      ).data,
     onSuccess: () => {
       setCorrectSession(null);
       setCorrectReason('');
@@ -307,7 +313,7 @@ export function AttendanceTab({
                       <TableCell className="text-right">
                         <PermissionGate
                           permissions={permissions}
-                          required={[PERMISSION_CODES.ATTENDANCE_CORRECT]}
+                          requireAll={[PERMISSION_CODES.ATTENDANCE_CORRECT]}
                         >
                           <Button
                             size="sm"
