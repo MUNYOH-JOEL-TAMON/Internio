@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { branchesRouter } from './modules/branches/branches.routes.js';
 import { companiesRouter } from './modules/companies/companies.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { membershipsRouter } from './modules/memberships/memberships.routes.js';
@@ -33,6 +34,7 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/public`, publicPlansRouter);
   app.use(`${env.API_PREFIX}/auth`, authRouter);
   app.use(`${env.API_PREFIX}/companies`, companiesRouter);
+  app.use(`${env.API_PREFIX}/branches`, branchesRouter);
   app.use(`${env.API_PREFIX}/roles`, rolesRouter);
   app.use(`${env.API_PREFIX}/memberships`, membershipsRouter);
   app.use(`${env.API_PREFIX}/memberships`, membershipsRbacRouter);
