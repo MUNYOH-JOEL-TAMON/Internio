@@ -8,10 +8,7 @@ import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { companiesRouter } from './modules/companies/companies.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
-import {
-  membershipsRbacRouter,
-  rolesRouter,
-} from './modules/roles-permissions/roles.routes.js';
+import { membershipsRbacRouter, rolesRouter } from './modules/roles-permissions/roles.routes.js';
 import { publicPlansRouter } from './modules/subscriptions/public-plans.routes.js';
 
 export function createApp(): express.Express {

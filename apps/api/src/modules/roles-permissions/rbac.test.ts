@@ -134,13 +134,28 @@ describe('RBAC & Scoped Authorization', () => {
 
     const [memAdminA, memMemberA, memAdminB] = await Promise.all([
       prisma.companyMembership.create({
-        data: { userId: adminA.id, companyId: companyA.id, status: MembershipStatus.ACTIVE, isOwner: true },
+        data: {
+          userId: adminA.id,
+          companyId: companyA.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: true,
+        },
       }),
       prisma.companyMembership.create({
-        data: { userId: memberA.id, companyId: companyA.id, status: MembershipStatus.ACTIVE, isOwner: false },
+        data: {
+          userId: memberA.id,
+          companyId: companyA.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: false,
+        },
       }),
       prisma.companyMembership.create({
-        data: { userId: adminB.id, companyId: companyB.id, status: MembershipStatus.ACTIVE, isOwner: true },
+        data: {
+          userId: adminB.id,
+          companyId: companyB.id,
+          status: MembershipStatus.ACTIVE,
+          isOwner: true,
+        },
       }),
     ]);
 

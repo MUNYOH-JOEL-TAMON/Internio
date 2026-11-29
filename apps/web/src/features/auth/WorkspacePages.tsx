@@ -205,7 +205,7 @@ export function WorkspaceHomePage({ platformMode = false }: { platformMode?: boo
 
   const roleBadgeLabel = platformMode
     ? 'Central Admin'
-    : (rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member');
+    : rbacQuery.data?.roles.map((r) => r.name).join(', ') || 'Member';
 
   return (
     <WorkspaceLayout
