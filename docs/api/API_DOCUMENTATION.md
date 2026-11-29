@@ -55,3 +55,11 @@ All responses follow the canonical JSON envelopes:
 | `GET`   | `/api/v1/subscriptions/current`     | Bearer JWT + Tenant + `subscriptions.read`   | Lists the company's module subscriptions, trial dates, features, and usage counters. |
 | `GET`   | `/api/v1/subscriptions/plans`       | Bearer JWT + Tenant + `subscriptions.read`   | Lists active plans and feature limits per product module.                            |
 | `PATCH` | `/api/v1/subscriptions/:moduleCode` | Bearer JWT + Tenant + `subscriptions.manage` | Activates or updates the plan for one module independently.                          |
+
+## Subscription & Entitlement Endpoints
+
+| Method  | Path                                | Auth                                         | Description                                                                          |
+| :------ | :---------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------------------- |
+| `GET`   | `/api/v1/subscriptions/current`     | Bearer JWT + Tenant + `subscriptions.read`   | Lists the company's module subscriptions, trial dates, features, and usage counters. |
+| `GET`   | `/api/v1/subscriptions/plans`       | Bearer JWT + Tenant + `subscriptions.read`   | Lists active plans and feature limits per product module.                            |
+| `PATCH` | `/api/v1/subscriptions/:moduleCode` | Bearer JWT + Tenant + `subscriptions.manage` | Activates or updates the plan for one module independently.                          |
