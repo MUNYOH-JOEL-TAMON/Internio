@@ -122,3 +122,16 @@ All responses follow the canonical JSON envelopes:
 | `GET`   | `/api/v1/branches/:branchId/locations`             | Bearer JWT + Tenant + `branches.read`                         | Lists physical geofence locations for the branch.                       |
 | `POST`  | `/api/v1/branches/:branchId/locations`             | Bearer JWT + Tenant + `branches.manage`                       | Creates a physical geofence location under the branch.                  |
 | `PATCH` | `/api/v1/branches/:branchId/locations/:locationId` | Bearer JWT + Tenant + `branches.manage`                       | Updates location coordinates, radius, or active status.                 |
+
+## Branch & Physical Location Endpoints (Phase 2)
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/branches` | Bearer JWT + Tenant + `branches.read` | Lists branches (company-wide or scoped to `assignedBranchIds`). |
+| `POST` | `/api/v1/branches` | Bearer JWT + Tenant + `branches.manage` + `BRANCH_MANAGEMENT` | Creates a branch within plan `max_branches` limits. |
+| `GET` | `/api/v1/branches/:branchId` | Bearer JWT + Tenant + `branches.read` | Retrieves one branch (enforces `BRANCH_SCOPE_VIOLATION` if unassigned). |
+| `PATCH` | `/api/v1/branches/:branchId` | Bearer JWT + Tenant + `branches.manage` | Updates branch settings, timezone, or status (`ACTIVE`/`DEACTIVATED`). |
+| `GET` | `/api/v1/branches/:branchId/dashboard` | Bearer JWT + Tenant + `branches.read` | Returns branch overview, locations, and branch-local date/time. |
+| `GET` | `/api/v1/branches/:branchId/locations` | Bearer JWT + Tenant + `branches.read` | Lists physical geofence locations for the branch. |
+| `POST` | `/api/v1/branches/:branchId/locations` | Bearer JWT + Tenant + `branches.manage` | Creates a physical geofence location under the branch. |
+| `PATCH` | `/api/v1/branches/:branchId/locations/:locationId` | Bearer JWT + Tenant + `branches.manage` | Updates location coordinates, radius, or active status. |
