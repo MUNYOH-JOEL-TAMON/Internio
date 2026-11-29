@@ -34,3 +34,6 @@ platformAdminRouter.post(
 );
 platformAdminRouter.get('/audit-logs', asyncHandler(platformController.listAuditLogs));
 platformAdminRouter.get('/notifications', asyncHandler(platformController.listNotifications));
+platformAdminRouter.get('/jobs', asyncHandler(platformController.listBackgroundJobs));
+platformAdminRouter.post('/jobs/run', asyncHandler(platformController.runBackgroundJobs));
+platformAdminRouter.post('/jobs/:id/retry', asyncHandler(platformController.retryBackgroundJob));

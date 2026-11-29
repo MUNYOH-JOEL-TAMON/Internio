@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { ERROR_CODES, paginationQuerySchema } from '@internio/shared';
 import { AppError } from '../../common/AppError.js';
 import { sendSuccess } from '../../common/httpResponse.js';
+import * as jobsService from '../jobs/jobs.service.js';
 import * as platformService from './platform-admin.service.js';
 
 export async function getStats(_req: Request, res: Response): Promise<void> {
@@ -67,4 +68,22 @@ export async function listAuditLogs(req: Request, res: Response): Promise<void> 
 export async function listNotifications(_req: Request, res: Response): Promise<void> {
   const data = await platformService.listPlatformNotifications();
   sendSuccess(res, data, 'Platform notifications retrieved');
+}
+
+export async function listBackgroundJobs(req: Request, res: Response): Promise<void> {
+  const companyId = typeof req.query.companyId === 'string' ? req.query.companyId : undefined;
+  const data = await jobsService.listJobs(companyId);
+  sendSuccess(res, data, 'Background jobs retrieved');
+}
+
+export async function runBackgroundJobs(_req: Request, res: Response): Promise<void> {
+  await jobsService.enqueueJob({ jobType: 'INTERNSHIP_EXPIRY_REMINDER' });
+  await jobsService.enqueueJob({ jobType: 'TRIAL_SUBSCRIPTION_REMINDER' });
+  const summary = await jobsService.processDueJobs();
+  sendSuccess(res, summary, 'Background jobs processed');
+}
+
+export async function retryBackgroundJob(req: Request, res: Response): Promise<void> {
+  const data = await jobsService.retryJob(req.params.id!);
+  sendSuccess(res, data, 'Background job requeued');
 }
