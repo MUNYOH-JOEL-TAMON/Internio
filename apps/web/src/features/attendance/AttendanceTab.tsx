@@ -195,7 +195,7 @@ export function AttendanceTab({
         </Alert>
       )}
 
-      <PermissionGate permissions={permissions} required={[PERMISSION_CODES.ATTENDANCE_CHECKIN]}>
+      <PermissionGate permissions={permissions} requireAll={[PERMISSION_CODES.ATTENDANCE_CHECKIN]}>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

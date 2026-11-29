@@ -77,25 +77,25 @@ export function EmployeesTab({
 
   const employeesQuery = useQuery({
     queryKey: ['employees', activeCompanyId],
-    queryFn: () => apiFetch<EmployeeSummaryDto[]>('/employees'),
+    queryFn: async () => (await apiFetch<EmployeeSummaryDto[]>('/employees')).data,
     enabled: Boolean(activeCompanyId && canReadEmployees),
   });
 
   const branchesQuery = useQuery({
     queryKey: ['branches', activeCompanyId],
-    queryFn: () => apiFetch<BranchSummaryDto[]>('/branches'),
+    queryFn: async () => (await apiFetch<BranchSummaryDto[]>('/branches')).data,
     enabled: Boolean(activeCompanyId && canReadBranches),
   });
 
   const leaveTypesQuery = useQuery({
     queryKey: ['leave-types', activeCompanyId],
-    queryFn: () => apiFetch<LeaveTypeDto[]>('/employees/leave-types'),
+    queryFn: async () => (await apiFetch<LeaveTypeDto[]>('/employees/leave-types')).data,
     enabled: Boolean(activeCompanyId && canReadLeave),
   });
 
   const leaveRequestsQuery = useQuery({
     queryKey: ['leave-requests', activeCompanyId],
-    queryFn: () => apiFetch<LeaveRequestDto[]>('/employees/leave-requests'),
+    queryFn: async () => (await apiFetch<LeaveRequestDto[]>('/employees/leave-requests')).data,
     enabled: Boolean(activeCompanyId && canReadLeave),
   });
 
@@ -112,14 +112,16 @@ export function EmployeesTab({
   });
 
   const registerMutation = useMutation({
-    mutationFn: (values: RegisterEmployeeInput) =>
-      apiFetch<EmployeeSummaryDto>('/employees', {
-        method: 'POST',
-        body: JSON.stringify({
-          ...values,
-          branchId: values.branchId || null,
-        }),
-      }),
+    mutationFn: async (values: RegisterEmployeeInput) =>
+      (
+        await apiFetch<EmployeeSummaryDto>('/employees', {
+          method: 'POST',
+          body: JSON.stringify({
+            ...values,
+            branchId: values.branchId || null,
+          }),
+        })
+      ).data,
     onSuccess: (created) => {
       setRegisterOpen(false);
       registerForm.reset();
@@ -142,11 +144,13 @@ export function EmployeesTab({
   });
 
   const submitLeaveMutation = useMutation({
-    mutationFn: (values: CreateLeaveRequestInput) =>
-      apiFetch<LeaveRequestDto>('/employees/leave-requests', {
-        method: 'POST',
-        body: JSON.stringify(values),
-      }),
+    mutationFn: async (values: CreateLeaveRequestInput) =>
+      (
+        await apiFetch<LeaveRequestDto>('/employees/leave-requests', {
+          method: 'POST',
+          body: JSON.stringify(values),
+        })
+      ).data,
     onSuccess: () => {
       setLeaveModalOpen(false);
       leaveForm.reset();
@@ -156,11 +160,13 @@ export function EmployeesTab({
   });
 
   const approveLeaveMutation = useMutation({
-    mutationFn: (requestId: string) =>
-      apiFetch<LeaveRequestDto>(`/employees/leave-requests/${requestId}/approve`, {
-        method: 'POST',
-        body: JSON.stringify({ comment: 'Approved via HR Console' }),
-      }),
+    mutationFn: async (requestId: string) =>
+      (
+        await apiFetch<LeaveRequestDto>(`/employees/leave-requests/${requestId}/approve`, {
+          method: 'POST',
+          body: JSON.stringify({ comment: 'Approved via HR Console' }),
+        })
+      ).data,
     onSuccess: () => {
       setFeedback('Leave request approved and leave ledger updated.');
       void queryClient.invalidateQueries({ queryKey: ['leave-requests', activeCompanyId] });
@@ -193,7 +199,7 @@ export function EmployeesTab({
             </div>
             <PermissionGate
               permissions={permissions}
-              required={[PERMISSION_CODES.EMPLOYEES_CREATE]}
+              requireAll={[PERMISSION_CODES.EMPLOYEES_CREATE]}
             >
               <Button onClick={() => setRegisterOpen(true)}>
                 <UserPlus className="mr-1.5 h-4 w-4" />
@@ -278,7 +284,7 @@ export function EmployeesTab({
                 Configurable leave types with idempotent balance ledger deductions on approval.
               </CardDescription>
             </div>
-            <PermissionGate permissions={permissions} required={[PERMISSION_CODES.LEAVE_REQUEST]}>
+            <PermissionGate permissions={permissions} requireAll={[PERMISSION_CODES.LEAVE_REQUEST]}>
               <Button
                 variant="secondary"
                 disabled={leaveTypes.length === 0}
@@ -329,7 +335,7 @@ export function EmployeesTab({
                           {req.status === 'PENDING' && (
                             <PermissionGate
                               permissions={permissions}
-                              required={[PERMISSION_CODES.LEAVE_APPROVE]}
+                              requireAll={[PERMISSION_CODES.LEAVE_APPROVE]}
                             >
                               <Button
                                 size="sm"
