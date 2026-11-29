@@ -89,6 +89,59 @@ enum ActivityReviewDecision {
   REVISION_REQUESTED
 }
 
+enum EmploymentType {
+  PERMANENT
+  CONTRACT
+  TEMPORARY
+  PART_TIME
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  RESIGNED
+  TERMINATED
+  RETIRED
+}
+
+enum AttendancePersonType {
+  INTERN
+  EMPLOYEE
+}
+
+enum AttendanceStatus {
+  NOT_CHECKED_IN
+  CHECKED_IN
+  CHECKED_OUT
+  INCOMPLETE
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum LeaveTransactionType {
+  ENTITLEMENT
+  ACCRUAL
+  USAGE
+  ADJUSTMENT
+  REVERSAL
+  CARRY_OVER
+}
+
+enum PerformanceCycleStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
 enum MembershipStatus {
   INVITED
   ACTIVE
@@ -663,4 +716,263 @@ model InternEvaluation {
 
   @@index([companyId, internshipId])
   @@map("intern_evaluations")
+}
+
+model AttendancePolicy {
+  id                          String   @id @default(uuid()) @db.Uuid
+  companyId                   String   @map("company_id") @db.Uuid
+  branchId                    String?  @map("branch_id") @db.Uuid
+  expectedStartTime           String   @default("08:30") @map("expected_start_time")
+  expectedEndTime             String   @default("17:00") @map("expected_end_time")
+  graceMinutes                Int      @default(15) @map("grace_minutes")
+  maxGpsAccuracyMeters        Int      @default(150) @map("max_gps_accuracy_meters")
+  maxCoordinateAgeSeconds     Int      @default(120) @map("max_coordinate_age_seconds")
+  requireGeofence             Boolean  @default(true) @map("require_geofence")
+  allowMultipleSessionsPerDay Boolean  @default(false) @map("allow_multiple_sessions_per_day")
+  workingDays                 Json?    @map("working_days")
+  createdAt                   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([companyId, branchId])
+  @@index([companyId])
+  @@map("attendance_policies")
+}
+
+model AttendanceSession {
+  id                     String               @id @default(uuid()) @db.Uuid
+  companyId              String               @map("company_id") @db.Uuid
+  companyMembershipId    String               @map("company_membership_id") @db.Uuid
+  personType             AttendancePersonType @map("person_type")
+  branchId               String?              @map("branch_id") @db.Uuid
+  locationId             String?              @map("location_id") @db.Uuid
+  localDate              String               @map("local_date")
+  checkInAt              DateTime             @map("check_in_at") @db.Timestamptz(6)
+  checkOutAt             DateTime?            @map("check_out_at") @db.Timestamptz(6)
+  checkInLat             Float?               @map("check_in_lat")
+  checkInLng             Float?               @map("check_in_lng")
+  checkInAccuracyMeters  Float?               @map("check_in_accuracy_meters")
+  checkInDistanceMeters  Float?               @map("check_in_distance_meters")
+  checkOutLat            Float?               @map("check_out_lat")
+  checkOutLng            Float?               @map("check_out_lng")
+  checkOutDistanceMeters Float?               @map("check_out_distance_meters")
+  status                 AttendanceStatus     @default(CHECKED_IN)
+  isLate                 Boolean              @default(false) @map("is_late")
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  corrections AttendanceCorrection[]
+
+  @@index([companyId, localDate])
+  @@index([companyMembershipId, localDate])
+  @@map("attendance_sessions")
+}
+
+model AttendanceCorrection {
+  id                      String           @id @default(uuid()) @db.Uuid
+  companyId               String           @map("company_id") @db.Uuid
+  attendanceSessionId     String           @map("attendance_session_id") @db.Uuid
+  correctedByMembershipId String           @map("corrected_by_membership_id") @db.Uuid
+  previousCheckInAt       DateTime?        @map("previous_check_in_at") @db.Timestamptz(6)
+  previousCheckOutAt      DateTime?        @map("previous_check_out_at") @db.Timestamptz(6)
+  previousStatus          AttendanceStatus @map("previous_status")
+  newCheckInAt            DateTime?        @map("new_check_in_at") @db.Timestamptz(6)
+  newCheckOutAt           DateTime?        @map("new_check_out_at") @db.Timestamptz(6)
+  newStatus               AttendanceStatus @map("new_status")
+  reason                  String
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  session AttendanceSession @relation(fields: [attendanceSessionId], references: [id], onDelete: Cascade)
+
+  @@index([attendanceSessionId])
+  @@index([companyId])
+  @@map("attendance_corrections")
+}
+
+model Department {
+  id        String   @id @default(uuid()) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  branchId  String?  @map("branch_id") @db.Uuid
+  name      String
+  code      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employees Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("departments")
+}
+
+model Employee {
+  id                  String           @id @default(uuid()) @db.Uuid
+  companyId           String           @map("company_id") @db.Uuid
+  companyMembershipId String           @map("company_membership_id") @db.Uuid
+  branchId            String?          @map("branch_id") @db.Uuid
+  departmentId        String?          @map("department_id") @db.Uuid
+  managerMembershipId String?          @map("manager_membership_id") @db.Uuid
+  employeeCode        String           @map("employee_code")
+  jobTitle            String           @map("job_title")
+  employmentType      EmploymentType   @default(PERMANENT) @map("employment_type")
+  employmentStatus    EmploymentStatus @default(ACTIVE) @map("employment_status")
+  startDate           DateTime         @map("start_date") @db.Date
+  contractEndDate     DateTime?        @map("contract_end_date") @db.Date
+  phone               String?
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  department         Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  history            EmploymentHistory[]
+  leaveBalances      LeaveBalance[]
+  leaveRequests      LeaveRequest[]
+  performanceReviews PerformanceReview[]
+
+  @@unique([companyId, employeeCode])
+  @@unique([companyId, companyMembershipId])
+  @@index([companyId, branchId])
+  @@map("employees")
+}
+
+model EmploymentHistory {
+  id               String   @id @default(uuid()) @db.Uuid
+  companyId        String   @map("company_id") @db.Uuid
+  employeeId       String   @map("employee_id") @db.Uuid
+  eventType        String   @map("event_type")
+  effectiveDate    DateTime @map("effective_date") @db.Date
+  previousBranchId String?  @map("previous_branch_id") @db.Uuid
+  newBranchId      String?  @map("new_branch_id") @db.Uuid
+  previousJobTitle String?  @map("previous_job_title")
+  newJobTitle      String?  @map("new_job_title")
+  notes            String?
+  actorUserId      String?  @map("actor_user_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, effectiveDate])
+  @@index([companyId])
+  @@map("employment_history")
+}
+
+model LeaveType {
+  id                 String   @id @default(uuid()) @db.Uuid
+  companyId          String   @map("company_id") @db.Uuid
+  code               String
+  name               String
+  isPaid             Boolean  @default(true) @map("is_paid")
+  defaultDaysPerYear Float    @default(15) @map("default_days_per_year")
+  requiresEvidence   Boolean  @default(false) @map("requires_evidence")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  balances LeaveBalance[]
+  requests LeaveRequest[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @map("company_id") @db.Uuid
+  employeeId  String   @map("employee_id") @db.Uuid
+  leaveTypeId String   @map("leave_type_id") @db.Uuid
+  year        Int
+  balanceDays Float    @default(0) @map("balance_days")
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employee     Employee                  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType    LeaveType                 @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  transactions LeaveBalanceTransaction[]
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@index([companyId])
+  @@map("leave_balances")
+}
+
+model LeaveBalanceTransaction {
+  id              String               @id @default(uuid()) @db.Uuid
+  companyId       String               @map("company_id") @db.Uuid
+  leaveBalanceId  String               @map("leave_balance_id") @db.Uuid
+  employeeId      String               @map("employee_id") @db.Uuid
+  transactionType LeaveTransactionType @map("transaction_type")
+  daysDelta       Float                @map("days_delta")
+  referenceId     String?              @map("reference_id")
+  reason          String?
+  actorUserId     String?              @map("actor_user_id") @db.Uuid
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  balance LeaveBalance @relation(fields: [leaveBalanceId], references: [id], onDelete: Cascade)
+
+  @@index([leaveBalanceId, createdAt])
+  @@index([companyId])
+  @@map("leave_balance_transactions")
+}
+
+model LeaveRequest {
+  id                     String             @id @default(uuid()) @db.Uuid
+  companyId              String             @map("company_id") @db.Uuid
+  employeeId             String             @map("employee_id") @db.Uuid
+  branchId               String?            @map("branch_id") @db.Uuid
+  leaveTypeId            String             @map("leave_type_id") @db.Uuid
+  startDate              DateTime           @map("start_date") @db.Date
+  endDate                DateTime           @map("end_date") @db.Date
+  totalDays              Float              @map("total_days")
+  reason                 String
+  status                 LeaveRequestStatus @default(PENDING)
+  reviewedByMembershipId String?            @map("reviewed_by_membership_id") @db.Uuid
+  reviewComment          String?            @map("review_comment")
+  reviewedAt             DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, status])
+  @@index([employeeId])
+  @@map("leave_requests")
+}
+
+model PerformanceCycle {
+  id        String                 @id @default(uuid()) @db.Uuid
+  companyId String                 @map("company_id") @db.Uuid
+  name      String
+  startDate DateTime               @map("start_date") @db.Date
+  endDate   DateTime               @map("end_date") @db.Date
+  status    PerformanceCycleStatus @default(ACTIVE)
+  criteria  Json
+  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reviews PerformanceReview[]
+
+  @@index([companyId, status])
+  @@map("performance_cycles")
+}
+
+model PerformanceReview {
+  id                   String    @id @default(uuid()) @db.Uuid
+  companyId            String    @map("company_id") @db.Uuid
+  cycleId              String    @map("cycle_id") @db.Uuid
+  employeeId           String    @map("employee_id") @db.Uuid
+  reviewerMembershipId String    @map("reviewer_membership_id") @db.Uuid
+  goals                Json?
+  achievements         String?
+  scores               Json
+  overallScore         Float?    @map("overall_score")
+  managerFeedback      String    @map("manager_feedback")
+  employeeComments     String?   @map("employee_comments")
+  publishedAt          DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  cycle    PerformanceCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  employee Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, cycleId])
+  @@index([employeeId])
+  @@map("performance_reviews")
 }
